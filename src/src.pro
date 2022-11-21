@@ -13,7 +13,7 @@ qmldir.files += $$_PRO_FILE_PWD_/qmldir
 INSTALLS += target
 INSTALLS += qmldir
 
-INCLUDEPATH  += trash disk smb net
+INCLUDEPATH  += trash disk net
 
 SOURCES += cleanurl.cpp \
            clipboard.cpp \
@@ -38,7 +38,6 @@ SOURCES += cleanurl.cpp \
            networklocation.cpp \
            plugin.cpp \
            urliteminfo.cpp
-
 
 HEADERS += cleanurl.h \
            clipboard.h \
@@ -65,7 +64,6 @@ HEADERS += cleanurl.h \
            plugin.h \
            urliteminfo.h
 
-
 SOURCES += trash/qtrashdir.cpp \
            trash/trashiteminfo.cpp \
            trash/qtrashutilinfo.cpp \
@@ -91,12 +89,3 @@ SOURCES += net/netutil.cpp \
 
 HEADERS += net/netutil.h  \
            net/netauthenticationdata.h
-
-SOURCES += smb/smblocation.cpp \
-           smb/smblocationauthentication.cpp \
-
-HEADERS += smb/smblocation.h \
-           smb/smblocationauthentication.h
-
-include ($$PWD/smb/qsambaclient/qsambaclient.pri)
-

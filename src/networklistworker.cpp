@@ -55,29 +55,10 @@ DirItemInfoList NetworkListWorker::getNetworkContent()
 {
     DirItemInfoList netContent;
     m_dirIterator->load();
-    bool is_parent_of_smb_url = m_parentItemInfo != 0
-        && m_parentItemInfo->urlPath().startsWith(LocationUrl::SmbURL);
+
     while (m_dirIterator->hasNext()) {
         m_mainItemInfo->setFile(m_dirIterator->next());
-        if (is_parent_of_smb_url) {
-            setSmbItemAttributes();
-        }
         netContent.append(*m_mainItemInfo);
     }
     return netContent;
-}
-
-/*!
- * \brief NetworkListWorker::setSmbItemAttributes()
- *
- *  This original implementation regards only to Samba (smb:// protocol),
- *  it will not hurt other protocols implementation.
- */
-void NetworkListWorker::setSmbItemAttributes()
-{
-    if (m_parentItemInfo->isHost()) {
-        m_mainItemInfo->setAsShare();
-    } else if (m_parentItemInfo->isWorkGroup()) {
-        m_mainItemInfo->setAsHost();
-    }
 }

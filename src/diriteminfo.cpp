@@ -40,10 +40,6 @@ DirItemInfoPrivate::DirItemInfoPrivate()
     , _isReadable(false)
     , _isWritable(false)
     , _isExecutable(false)
-    , _isLocalSharedDir(false)
-    , _isHost(false)
-    , _isWorkGroup(false)
-    , _isNetworkShare(false)
     , _needsAuthentication(false)
     , _permissions(0)
     , _size(0)
@@ -65,10 +61,6 @@ DirItemInfoPrivate::DirItemInfoPrivate(const DirItemInfoPrivate& other)
     , _isReadable(other._isReadable)
     , _isWritable(other._isWritable)
     , _isExecutable(other._isExecutable)
-    , _isLocalSharedDir(other._isLocalSharedDir)
-    , _isHost(other._isHost)
-    , _isWorkGroup(other._isWorkGroup)
-    , _isNetworkShare(other._isNetworkShare)
     , _needsAuthentication(other._needsAuthentication)
     , _permissions(other._permissions)
     , _size(other._size)
@@ -96,10 +88,6 @@ DirItemInfoPrivate::DirItemInfoPrivate(const QFileInfo& fi)
     , _isReadable(false)
     , _isWritable(false)
     , _isExecutable(false)
-    , _isLocalSharedDir(false)
-    , _isHost(false)
-    , _isWorkGroup(false)
-    , _isNetworkShare(false)
     , _needsAuthentication(false)
     , _permissions(0)
     , _size(0)
@@ -359,33 +347,13 @@ bool DirItemInfo::permission(QFileDevice::Permissions permissions) const
     return (d_ptr->_permissions & permissions) == permissions;
 }
 
-bool DirItemInfo::isSharedDir() const
-{
-    return d_ptr->_isLocalSharedDir;
-}
-
-bool DirItemInfo::isHost() const
-{
-    return d_ptr->_isHost;
-}
-
-bool DirItemInfo::isWorkGroup() const
-{
-    return d_ptr->_isWorkGroup;
-}
-
-bool DirItemInfo::isShare() const
-{
-    return d_ptr->_isNetworkShare;
-}
-
 /*!
  * \brief DirItemInfo::isBrowsable() considers browsable items that can hold a list of items
  * \return
  */
 bool DirItemInfo::isBrowsable() const
 {
-    return isDir() || isHost() || isShare() || isWorkGroup();
+    return isDir();
 }
 
 bool DirItemInfo::needsAuthentication() const
@@ -554,13 +522,7 @@ QString DirItemInfo::removeExtraSlashes(const QString& url, int firstSlashIndex)
 
 void DirItemInfo::setAsHost()
 {
-    d_ptr->_isHost = true;
     d_ptr->_exists = true;
     d_ptr->_isReadable = true;
     d_ptr->_isExecutable = true;
-}
-
-void DirItemInfo::setAsShare()
-{
-    d_ptr->_isNetworkShare = true;
 }

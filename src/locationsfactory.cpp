@@ -26,7 +26,6 @@
 #include "location.h"
 #include "locationurl.h"
 #include "netauthenticationdata.h"
-#include "smblocation.h"
 #include "trashiteminfo.h"
 #include "trashlocation.h"
 
@@ -51,7 +50,6 @@ LocationsFactory::LocationsFactory(QObject* parent)
 {
     addLocation(new DiskLocation(Location::LocalDisk));
     addLocation(new TrashLocation(Location::TrashDisk));
-    addLocation(new SmbLocation(Location::NetSambaShare));
 }
 
 LocationsFactory::~LocationsFactory()

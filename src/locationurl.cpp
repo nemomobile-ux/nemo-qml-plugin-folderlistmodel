@@ -26,15 +26,8 @@ const QString LocationUrl::UrlIndicator("://");
 
 const QString LocationUrl::TrashRootURL("trash:///");
 const QString LocationUrl::DiskRootURL("file:///");
-const QString LocationUrl::SmbURL("smb://");
-const QString LocationUrl::CifsURL("cifs://");
-#if 0
-QString LocationURL::FishURL("fish:///");
-#endif
 // keep this list ordered
-const QStringList LocationUrl::m_supportedURLs = QStringList() << LocationUrl::CifsURL
-                                                               << LocationUrl::DiskRootURL
-                                                               << LocationUrl::SmbURL
+const QStringList LocationUrl::m_supportedURLs = QStringList() << LocationUrl::DiskRootURL
                                                                << LocationUrl::TrashRootURL;
 
 LocationUrl::LocationUrl()

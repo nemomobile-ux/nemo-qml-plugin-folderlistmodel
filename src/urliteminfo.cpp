@@ -107,8 +107,6 @@ QStringList UrlItemInfo::separatePathFilename(const QString& urlPath)
     QStringList separated;
     int lastDir = urlPath.lastIndexOf(QDir::separator());
     //path and filename must fill the url,
-    // smb://localost      path=smb://          filename=localhost
-    // smb://localhost/dir path=smb://localhost filename=dir
     if (lastDir != -1) {
         QString path = urlPath.at(lastDir - 1) == QDir::separator() ? urlPath.left(lastDir + 1) : urlPath.left(lastDir);
 

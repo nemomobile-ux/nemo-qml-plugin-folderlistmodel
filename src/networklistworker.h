@@ -44,7 +44,6 @@ public:
 
 protected:
     virtual DirItemInfoList getNetworkContent();
-    void setSmbItemAttributes();
 
 protected:
     LocationItemDirIterator* m_dirIterator;

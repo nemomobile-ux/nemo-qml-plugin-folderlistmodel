@@ -30,11 +30,6 @@ public:
     static const QString UrlIndicator;
     static const QString DiskRootURL;
     static const QString TrashRootURL;
-    static const QString SmbURL;
-    static const QString CifsURL;
-#if 0
-    static const   QString FishURL;
-#endif
     /*!
      * \brief supportedURLs() Tells which URLs are supported by file manager
      *

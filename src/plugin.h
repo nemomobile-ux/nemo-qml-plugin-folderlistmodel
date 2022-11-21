@@ -41,7 +41,6 @@
 
 #include "dirmodel.h"
 #include "dirselection.h"
-#include "smbusershare.h"
 
 class Q_DECL_EXPORT NemoFolderListModelPlugin : public QQmlExtensionPlugin {
     Q_OBJECT

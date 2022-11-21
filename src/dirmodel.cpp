@@ -220,13 +220,9 @@ QHash<int, QByteArray> DirModel::buildRoleNames() const
     roles.insert(MimeTypeRole, QByteArray("mimeType"));
     roles.insert(MimeTypeDescriptionRole, QByteArray("mimeTypeDescription"));
     roles.insert(IsDirRole, QByteArray("isDir"));
-    roles.insert(IsHostRole, QByteArray("isHost"));
     roles.insert(IsRemoteRole, QByteArray("isRemote"));
     roles.insert(IsLocalRole, QByteArray("isLocal"));
     roles.insert(NeedsAuthenticationRole, QByteArray("needsAuthentication"));
-    roles.insert(IsSmbWorkgroupRole, QByteArray("isSmbWorkgroup"));
-    roles.insert(IsSmbShareRole, QByteArray("isSmbShare"));
-    roles.insert(IsSharedDirRole, QByteArray("isSharedDir"));
     roles.insert(IsSharingAllowedRole, QByteArray("isSharingAllowed"));
     roles.insert(IsBrowsableRole, QByteArray("isBrowsable"));
     roles.insert(IsFileRole, QByteArray("isFile"));
@@ -395,26 +391,18 @@ QVariant DirModel::data(const QModelIndex& index, int role) const
         return fi.isExecutable();
     case IsSelectedRole:
         return fi.isSelected();
-    case IsHostRole:
-        return fi.isHost();
     case IsRemoteRole:
         return fi.isRemote();
     case IsLocalRole:
         return fi.isLocal();
     case NeedsAuthenticationRole:
         return fi.needsAuthentication();
-    case IsSmbWorkgroupRole:
-        return fi.isWorkGroup();
-    case IsSmbShareRole:
-        return fi.isShare();
     case IsBrowsableRole:
         return fi.isBrowsable();
     case IsSharingAllowedRole:
-        return fi.isDir() && !fi.isSymLink() && !fi.isSharedDir()
+        return fi.isDir() && !fi.isSymLink()
             && mCurLocation->isLocalDisk()
             && fi.isWritable() && fi.isExecutable() && fi.isReadable();
-    case IsSharedDirRole:
-        return fi.isSharedDir();
 #ifndef DO_NOT_USE_TAG_LIB
     case TrackTitleRole:
     case TrackArtistRole:
