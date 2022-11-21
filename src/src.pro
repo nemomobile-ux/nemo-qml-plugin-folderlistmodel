@@ -15,8 +15,6 @@ INSTALLS += qmldir
 
 INCLUDEPATH  += trash disk smb net
 
-include (smb/qsambaclient/qsambaclient.pri)
-
 SOURCES += cleanurl.cpp \
            clipboard.cpp \
            diriteminfo.cpp \
@@ -94,5 +92,11 @@ SOURCES += net/netutil.cpp \
 HEADERS += net/netutil.h  \
            net/netauthenticationdata.h
 
+SOURCES += smb/smblocation.cpp \
+           smb/smblocationauthentication.cpp \
 
+HEADERS += smb/smblocation.h \
+           smb/smblocationauthentication.h
+
+include ($$PWD/smb/qsambaclient/qsambaclient.pri)
 
