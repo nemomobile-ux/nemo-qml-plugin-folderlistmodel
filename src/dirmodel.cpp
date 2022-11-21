@@ -216,7 +216,6 @@ QHash<int, QByteArray> DirModel::buildRoleNames() const
     roles.insert(ModifiedDateRole, QByteArray("modifiedDate"));
     roles.insert(FileSizeRole, QByteArray("fileSize"));
     roles.insert(IconSourceRole, QByteArray("iconSource"));
-    roles.insert(IconNameRole, QByteArray("iconName"));
     roles.insert(FilePathRole, QByteArray("filePath"));
     roles.insert(MimeTypeRole, QByteArray("mimeType"));
     roles.insert(MimeTypeDescriptionRole, QByteArray("mimeTypeDescription"));
@@ -378,9 +377,6 @@ QVariant DirModel::data(const QModelIndex& index, int role) const
 
         return "image://theme/icon-m-content-document";
     }
-    case IconNameRole:
-        return DirModel::getIcon(fi.absoluteFilePath(), fi.mimeType(), fi.isWorkGroup(), fi.isBrowsable(),
-            fi.isHost());
     case FilePathRole:
         return fi.filePath();
     case MimeTypeRole:
@@ -461,8 +457,10 @@ void DirModel::setPathWithAuthentication(const QString& path, const QString& use
 void DirModel::setPath(const QString& pathName, const QString& user, const QString& password,
     bool savePassword)
 {
-    if (pathName.isEmpty())
+    if (pathName.isEmpty()) {
+        qWarning() << "pathName is empty";
         return;
+    }
 
     if (!mQmlCompleted) {
         qDebug() << Q_FUNC_INFO << this << "Ignoring path change request, QML is not ready yet";
@@ -520,11 +518,12 @@ void DirModel::setPathFromCurrentLocation()
         setSearchString("");
     }
 
-    if (!mSearchString.isEmpty() && mSearchRecursive)
+    if (!mSearchString.isEmpty() && mSearchRecursive) {
         // Force recursive mode when querying recursively
         mCurLocation->fetchItems(currentDirFilter(), true);
-    else
+    } else {
         mCurLocation->fetchItems(currentDirFilter(), mIsRecursive);
+    }
 
     emit canGoBackChanged();
     emit pathChanged(mCurLocation->urlPath());
@@ -1691,20 +1690,6 @@ void DirModel::componentComplete()
 
     mQmlCompleted = true;
     setPath(mQmlCachePath);
-}
-
-QString DirModel::getIcon(const QString& path) const
-{
-    QFileInfo fi(path);
-    QMimeType mt = QMimeDatabase().mimeTypeForFile(path);
-
-    return getIcon(fi.absoluteFilePath(), mt);
-}
-
-void DirModel::registerMetaTypes()
-{
-    qRegisterMetaType<DirItemInfoList>("DirItemInfoList");
-    qRegisterMetaType<DirItemInfo>("DirItemInfo");
 }
 
 void DirModel::notifyItemChanged(int row)

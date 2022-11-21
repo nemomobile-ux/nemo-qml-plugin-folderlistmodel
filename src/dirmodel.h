@@ -84,7 +84,6 @@ public:
         ModifiedDateRole,
         FileSizeRole,
         IconSourceRole,
-        IconNameRole,
         FilePathRole,
         MimeTypeRole,
         MimeTypeDescriptionRole,
@@ -131,8 +130,6 @@ public:
     Q_INVOKABLE bool rename(int row, const QString& newName);
     Q_INVOKABLE bool mkdir(const QString& newdir);
     Q_INVOKABLE bool touch(const QString& newfile);
-
-    Q_INVOKABLE QString getIcon(const QString& path) const;
 
     Q_INVOKABLE QString homePath() const;
 
@@ -261,8 +258,6 @@ public:
         setPath(path());
     }
 
-    static void registerMetaTypes();
-
     //DirItemAbstractListModel
     virtual int getIndex(const QString& name);
     virtual void notifyItemChanged(int row);
@@ -299,9 +294,6 @@ public:
     void classBegin();
     // WORKAROUND: check componentComplete() definition in .cpp file
     void componentComplete();
-
-    static QString getIcon(QString absoluteFilePath, QMimeType mime, bool isSmbWorkgroup = false,
-        bool isBrowsable = false, bool isHost = false);
 
     QString parentPath() const;
 

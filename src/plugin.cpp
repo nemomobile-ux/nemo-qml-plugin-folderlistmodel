@@ -47,4 +47,6 @@ void NemoFolderListModelPlugin::registerTypes(const char* uri)
     qmlRegisterType<DirModel>(uri, 2, 0, "FolderListModel");
     qmlRegisterType<DirSelection>(uri, 2, 0, "FolderListSelection");
     qmlRegisterType<SmbUserShare>(uri, 2, 0, "FolderListSmbUserShare");
+    qRegisterMetaType<DirItemInfoList>("DirItemInfoList");
+    qRegisterMetaType<DirItemInfo>("DirItemInfo");
 }
