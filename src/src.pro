@@ -78,3 +78,14 @@ HEADERS += trash/qtrashdir.h \
            trash/qtrashutilinfo.h \
            trash/trashlocation.h
 
+SOURCES += disk/disklocation.cpp \
+           disk/disklocationitemdiriterator.cpp \
+           disk/disklocationitemfile.cpp \
+           disk/disklocationitemdir.cpp
+
+HEADERS += disk/disklocation.h \
+           disk/disklocationitemdiriterator.h \
+           disk/disklocationitemfile.h \
+           disk/disklocationitemdir.h
+
+
