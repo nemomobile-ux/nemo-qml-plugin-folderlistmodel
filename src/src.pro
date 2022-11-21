@@ -88,4 +88,11 @@ HEADERS += disk/disklocation.h \
            disk/disklocationitemfile.h \
            disk/disklocationitemdir.h
 
+SOURCES += net/netutil.cpp \
+           net/netauthenticationdata.cpp
+
+HEADERS += net/netutil.h  \
+           net/netauthenticationdata.h
+
+
 
