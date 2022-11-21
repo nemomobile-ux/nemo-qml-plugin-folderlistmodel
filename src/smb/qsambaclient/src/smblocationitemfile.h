@@ -28,44 +28,44 @@
 
 class SmbItemInfo;
 
-
 /*!
  * \brief The SmbLocationItemFile class is similar to Qt QFile
  *
  */
-class SmbLocationItemFile : public LocationItemFile, public SmbObject
-{
+class SmbLocationItemFile : public LocationItemFile, public SmbObject {
     Q_OBJECT
 public:
-    explicit SmbLocationItemFile(QObject *parent = 0,  Const_SmbUtil_Ptr  smb  = 0);
-    explicit SmbLocationItemFile(const QString& name, QObject *parent = 0,  Const_SmbUtil_Ptr  smb  = 0);
+    explicit SmbLocationItemFile(QObject* parent = 0, Const_SmbUtil_Ptr smb = 0);
+    explicit SmbLocationItemFile(const QString& name, QObject* parent = 0, Const_SmbUtil_Ptr smb = 0);
     ~SmbLocationItemFile();
+
 public:
-   virtual QString fileName() const;
-   virtual bool   rename(const QString& newName);
-   virtual bool   rename(const QString& oldname, const QString& newName);
-   virtual bool   remove();
-   virtual bool   remove(const QString& name);
-   virtual bool   link(const QString& linkName);
-   virtual bool   open(QFile::OpenMode mode) ;
-   virtual qint64 read(char*, qint64);
-   virtual qint64 write(const char *, qint64);
-   virtual void   close();
-   virtual bool   atEnd() const;
-   virtual qint64 size() const;
-   virtual bool   isOpen() const;
-   virtual bool   setPermissions(const QString& filename, QFile::Permissions perm);
-   virtual bool   setPermissions(QFile::Permissions perm);
-   virtual QFile::Permissions permissions() const;
-private: 
-   bool           private_remove(const QString& smb_path);
-   void           createContext();             // destroys the context if exists
-   void           createContextIfNotExists();  // creates only if there is no context
-private:  
-   Smb::FileHandler     m_fd;
-   Smb::Context         m_context;
-   qint64               m_curReadPosition;
-   QFile::OpenMode      m_openMode;
+    virtual QString fileName() const;
+    virtual bool rename(const QString& newName);
+    virtual bool rename(const QString& oldname, const QString& newName);
+    virtual bool remove();
+    virtual bool remove(const QString& name);
+    virtual bool link(const QString& linkName);
+    virtual bool open(QFile::OpenMode mode);
+    virtual qint64 read(char*, qint64);
+    virtual qint64 write(const char*, qint64);
+    virtual void close();
+    virtual bool atEnd() const;
+    virtual qint64 size() const;
+    virtual bool isOpen() const;
+    virtual bool setPermissions(const QString& filename, QFile::Permissions perm);
+    virtual bool setPermissions(QFile::Permissions perm);
+    virtual QFile::Permissions permissions() const;
+
+private:
+    bool private_remove(const QString& smb_path);
+    void createContext(); // destroys the context if exists
+    void createContextIfNotExists(); // creates only if there is no context
+private:
+    Smb::FileHandler m_fd;
+    Smb::Context m_context;
+    qint64 m_curReadPosition;
+    QFile::OpenMode m_openMode;
 };
 
 #endif // SMBLOCATIONITEMFILE_H

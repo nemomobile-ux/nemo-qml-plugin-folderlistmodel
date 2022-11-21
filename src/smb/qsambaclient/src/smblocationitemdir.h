@@ -25,18 +25,19 @@
 #include "locationitemdir.h"
 #include "smbobject.h"
 
-class SmbLocationItemDir : public LocationItemDir, public SmbObject
-{
+class SmbLocationItemDir : public LocationItemDir, public SmbObject {
 public:
-    SmbLocationItemDir(const QString& dir = QLatin1String(0), Const_SmbUtil_Ptr  smb  = 0 );
-   ~SmbLocationItemDir();
+    SmbLocationItemDir(const QString& dir = QLatin1String(0), Const_SmbUtil_Ptr smb = 0);
+    ~SmbLocationItemDir();
+
 public:
-    virtual bool    exists()                   const;
-    virtual bool    mkdir(const QString& dir)  const;
-    virtual bool    mkpath(const QString& dir) const;
-    virtual bool    rmdir(const QString& dir)  const;
+    virtual bool exists() const;
+    virtual bool mkdir(const QString& dir) const;
+    virtual bool mkpath(const QString& dir) const;
+    virtual bool rmdir(const QString& dir) const;
+
 private:
-    QString        makeAbsoluteUrl(const QString& dir) const;
+    QString makeAbsoluteUrl(const QString& dir) const;
 };
 
 #endif // SMBLOCATIONITEMDIR_H

@@ -19,20 +19,19 @@
  * Date: 05/03/2014
  */
 
-#include "diriteminfo.h"
 #include "locationsfactory.h"
+#include "cleanurl.h"
+#include "diriteminfo.h"
+#include "disklocation.h"
 #include "location.h"
 #include "locationurl.h"
-#include "disklocation.h"
-#include "trashlocation.h"
-#include "trashiteminfo.h"
-#include "smblocation.h"
-#include "cleanurl.h"
 #include "netauthenticationdata.h"
+#include "smblocation.h"
+#include "trashiteminfo.h"
+#include "trashlocation.h"
 
-#include <QDir>
 #include <QDebug>
-
+#include <QDir>
 
 /*!
  * \brief LocationsFactory::LocationsFactory()
@@ -43,7 +42,7 @@
  * the Location and the \ref DirModel is Queued
  * \sa Location::notifyItemNeedsAuthentication()
  */
-LocationsFactory::LocationsFactory(QObject *parent)
+LocationsFactory::LocationsFactory(QObject* parent)
     : QObject(parent)
     , m_curLoc(0)
     , m_lastValidFileInfo(0)
@@ -65,19 +64,18 @@ LocationsFactory::~LocationsFactory()
     NetAuthenticationDataList::releaseInstance(this);
 }
 
-
 /*!
  * \brief LocationsFactory::parse() identifies what main location that path/url refers to
  * \param path it is supposed to be always a full path like: file:///myDir /myDir trash:/// trash:///myDir
  * \return
  */
 
-Location *LocationsFactory::parse(const QString &uPath)
+Location* LocationsFactory::parse(const QString& uPath)
 {
     int index = -1;
-    int type  = -1;
-    Location *location = 0;
-    if ( (index = uPath.indexOf(LocationUrl::UrlIndicator)) != -1 ) {
+    int type = -1;
+    Location* location = 0;
+    if ((index = uPath.indexOf(LocationUrl::UrlIndicator)) != -1) {
         int counter = m_locations.count();
         while (counter--) {
             m_tmpPath = m_locations.at(counter)->urlBelongsToLocation(uPath, index);
@@ -88,7 +86,7 @@ Location *LocationsFactory::parse(const QString &uPath)
         }
     } else {
         m_tmpPath = DirItemInfo::removeExtraSlashes(uPath, -1);
-        type    = Location::LocalDisk;
+        type = Location::LocalDisk;
         if (!m_tmpPath.startsWith(QDir::rootPath()) && m_curLoc) {
             //it can be any, check current location
             type = m_curLoc->type();
@@ -98,34 +96,33 @@ Location *LocationsFactory::parse(const QString &uPath)
         location = m_locations.at(type);
     }
 #if DEBUG_MESSAGES
-    qDebug() << Q_FUNC_INFO << "input path:" << uPath  << "location:" << location << "type:" << type;
+    qDebug() << Q_FUNC_INFO << "input path:" << uPath << "location:" << location << "type:" << type;
 #endif
     return location;
 }
 
-
-Location *LocationsFactory::setNewPath(const QString &uPath, const QString &authUser,
-                                       const QString &passwd, bool savePassword)
+Location* LocationsFactory::setNewPath(const QString& uPath, const QString& authUser,
+    const QString& passwd, bool savePassword)
 {
     storeValidFileInfo(0);
     CleanUrl url(uPath);
     m_lastUrlNeedsAuthentication = false;
     NetAuthenticationData authData(authUser, passwd);
     if (authData.isEmpty() && url.hasAuthenticationData()) {
-        authData.user      = url.user();
-        authData.password  = url.password();
+        authData.user = url.user();
+        authData.password = url.password();
     }
-    Location *location = parse(url.cleanUrl());
+    Location* location = parse(url.cleanUrl());
     if (location) {
-        DirItemInfo *item = validateCurrentUrl(location, authData);
+        DirItemInfo* item = validateCurrentUrl(location, authData);
         if (item) {
             //now if there is Authentication Data
             //at this point item is ready and authentication if necessary worked
             if (item && !authData.isEmpty()) {
                 m_authDataStore->store(item->authenticationPath(),
-                                       authData.user,
-                                       authData.password,
-                                       savePassword);
+                    authData.user,
+                    authData.password,
+                    savePassword);
             }
             //isContentReadable() must already carry execution permission
             if (item->isValid() && item->isBrowsable() && item->isContentReadable()) {
@@ -148,13 +145,12 @@ Location *LocationsFactory::setNewPath(const QString &uPath, const QString &auth
         }
     }
 #if DEBUG_MESSAGES
-    qDebug() << Q_FUNC_INFO << "input path:" << uPath  << "location result:" << location;
+    qDebug() << Q_FUNC_INFO << "input path:" << uPath << "location result:" << location;
 #endif
     return location;
 }
 
-
-void LocationsFactory::storeValidFileInfo(DirItemInfo *item)
+void LocationsFactory::storeValidFileInfo(DirItemInfo* item)
 {
     if (m_lastValidFileInfo) {
         delete m_lastValidFileInfo;
@@ -162,21 +158,18 @@ void LocationsFactory::storeValidFileInfo(DirItemInfo *item)
     m_lastValidFileInfo = item;
 }
 
-
 void LocationsFactory::onUrlNeedsAuthentication(QString, QString)
 {
     m_lastUrlNeedsAuthentication = true;
 }
-
 
 bool LocationsFactory::lastUrlNeedsAuthentication() const
 {
     return m_lastUrlNeedsAuthentication;
 }
 
-
-DirItemInfo *LocationsFactory::validateCurrentUrl(Location *location,
-                                                  const NetAuthenticationData &authData)
+DirItemInfo* LocationsFactory::validateCurrentUrl(Location* location,
+    const NetAuthenticationData& authData)
 {
     //when there is authentication data, set the authentication before validating an item
     if (location->isRemote()) {
@@ -185,22 +178,22 @@ DirItemInfo *LocationsFactory::validateCurrentUrl(Location *location,
         } else {
             //reset the password even it was set before, it is necessary to browse other items
             location->setAuthentication(NetAuthenticationData::currentUser(),
-                                        NetAuthenticationData::noPassword());
+                NetAuthenticationData::noPassword());
         }
     }
 
-    DirItemInfo *item = location->validateUrlPath(m_tmpPath);
+    DirItemInfo* item = location->validateUrlPath(m_tmpPath);
 
     //for remote loacations, authentication might have failed
     //if so try to use a stored authentication data and authenticate it again
     if (location->isRemote() && item != 0) {
-        if (    item->needsAuthentication()
-                && location->useAuthenticationDataIfExists(*item)) {
+        if (item->needsAuthentication()
+            && location->useAuthenticationDataIfExists(*item)) {
             delete item;
             item = location->validateUrlPath(m_tmpPath);
         }
         //if failed it is necessary to ask the user to provide user/password
-        if ( item != 0 && item->needsAuthentication() ) {
+        if (item != 0 && item->needsAuthentication()) {
             location->notifyItemNeedsAuthentication(item);
             delete item;
             item = 0;
@@ -214,15 +207,13 @@ DirItemInfo *LocationsFactory::validateCurrentUrl(Location *location,
     return item;
 }
 
-
-void LocationsFactory::addLocation(Location *location)
+void LocationsFactory::addLocation(Location* location)
 {
     m_locations.append(location);
 
     // Qt::DirectConnection is used here
     // it allows lastUrlNeedsAuthencation() to have the right flag
-    connect(location,   SIGNAL(needsAuthentication(QString, QString)),
-            this,       SLOT(onUrlNeedsAuthentication(QString, QString)),
-            Qt::DirectConnection);
+    connect(location, SIGNAL(needsAuthentication(QString, QString)),
+        this, SLOT(onUrlNeedsAuthentication(QString, QString)),
+        Qt::DirectConnection);
 }
-

@@ -22,28 +22,27 @@
 #ifndef FMUTIL_H
 #define FMUTIL_H
 
-#include <QStringList>
-#include <QMimeType>
 #include <QMimeDatabase>
+#include <QMimeType>
+#include <QStringList>
 
 /*!
  * \brief The FMUtil class  provides some utitlities
  */
-class FMUtil
-{
+class FMUtil {
 public:
-    static void           setThemeName();
-    static inline bool    hasTriedThemeName()
+    static void setThemeName();
+    static inline bool hasTriedThemeName()
     {
         return m_triedThemeName;
     }
 
 private:
     FMUtil();
-    static bool           testThemeName(const QString &themeName);
+    static bool testThemeName(const QString& themeName);
 
 private:
-    static bool           m_triedThemeName;
+    static bool m_triedThemeName;
 };
 
 #endif // FMUTIL_H

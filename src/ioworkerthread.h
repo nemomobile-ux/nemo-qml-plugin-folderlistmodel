@@ -37,13 +37,12 @@
 
 #include "iorequestworker.h"
 
-class IOWorkerThread : public QObject
-{
+class IOWorkerThread : public QObject {
     Q_OBJECT
 public:
-    explicit IOWorkerThread(QObject *parent = 0);
+    explicit IOWorkerThread(QObject* parent = 0);
     virtual ~IOWorkerThread();
-    bool addRequest(IORequest *request);
+    bool addRequest(IORequest* request);
     void stop();
 
 private:

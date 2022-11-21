@@ -21,43 +21,40 @@
 
 #include "externalfswatcher.h"
 
-#include <QTimer>
 #include <QDateTime>
 #include <QDebug>
+#include <QTimer>
 
 #if DEBUG_EXT_FS_WATCHER
-# define DEBUG_FSWATCHER()    \
+#define DEBUG_FSWATCHER()                                                                 \
     qDebug() << "[extFsWatcher]" << QDateTime::currentDateTime().toString("hh:mm:ss.zzz") \
-             << Q_FUNC_INFO << "m_setPath:" << m_setPaths \
-             << "m_changedPath:" << m_changedPath        \
+             << Q_FUNC_INFO << "m_setPath:" << m_setPaths                                 \
+             << "m_changedPath:" << m_changedPath                                         \
              << "m_waitingEmit:" << m_waitingEmitCounter
-# define DEBUG_FSWATCHER_MSG(msg) DEBUG_FSWATCHER() << msg
+#define DEBUG_FSWATCHER_MSG(msg) DEBUG_FSWATCHER() << msg
 #else
-# define DEBUG_FSWATCHER()  /**/
-# define DEBUG_FSWATCHER_MSG(msg) /* msg */
+#define DEBUG_FSWATCHER() /**/
+#define DEBUG_FSWATCHER_MSG(msg) /* msg */
 #endif //
 
-
-ExternalFSWatcher::ExternalFSWatcher(QObject *parent) :
-    QFileSystemWatcher(parent)
+ExternalFSWatcher::ExternalFSWatcher(QObject* parent)
+    : QFileSystemWatcher(parent)
     , m_waitingEmitCounter(0)
     , m_msWaitTime(DEFAULT_NOTICATION_PERIOD)
     , m_lastChangedIndex(-1)
 {
-    connect(this,   SIGNAL(directoryChanged(QString)),
-            this,   SLOT(slotDirChanged(QString)));
+    connect(this, SIGNAL(directoryChanged(QString)),
+        this, SLOT(slotDirChanged(QString)));
 }
 
-
-void ExternalFSWatcher::setCurrentPath(const QString &curPath)
+void ExternalFSWatcher::setCurrentPath(const QString& curPath)
 {
     if (!curPath.isEmpty() && (m_setPaths.count() != 1 || m_setPaths.at(0) != curPath)) {
         setCurrentPaths(QStringList(curPath));
     }
 }
 
-
-void ExternalFSWatcher::setCurrentPaths(const QStringList &paths)
+void ExternalFSWatcher::setCurrentPaths(const QStringList& paths)
 {
     if (paths.count() > 0) {
         QStringList myPaths(paths);
@@ -74,7 +71,6 @@ void ExternalFSWatcher::setCurrentPaths(const QStringList &paths)
     DEBUG_FSWATCHER();
 }
 
-
 void ExternalFSWatcher::clearPaths()
 {
     QStringList existentPaths = QFileSystemWatcher::directories();
@@ -82,7 +78,6 @@ void ExternalFSWatcher::clearPaths()
         QFileSystemWatcher::removePaths(existentPaths);
     }
 }
-
 
 /*!
  * \brief ExternalFSWatcher::slotDirChanged() schedules a Disk change to be notified
@@ -93,11 +88,11 @@ void ExternalFSWatcher::clearPaths()
  *
  * \param dir directory changed in the File System
  */
-void ExternalFSWatcher::slotDirChanged(const QString &dir)
+void ExternalFSWatcher::slotDirChanged(const QString& dir)
 {
     DEBUG_FSWATCHER();
     int index = m_setPaths.indexOf(dir);
-    if (index != -1  && (m_waitingEmitCounter == 0 || dir != m_changedPath)) {
+    if (index != -1 && (m_waitingEmitCounter == 0 || dir != m_changedPath)) {
         m_lastChangedIndex = index;
         //changed path is taken from the QFileSystemWatcher and it becomes the current changed
         //in this case there will not be slotDirChanged() for this path until slotFireChanges()
@@ -108,7 +103,6 @@ void ExternalFSWatcher::slotDirChanged(const QString &dir)
         QTimer::singleShot(m_msWaitTime, this, SLOT(slotFireChanges()));
     }
 }
-
 
 /*!
  * \brief ExternalFSWatcher::slotFireChanges() emits \ref pathModified() only when it is sure
@@ -121,12 +115,10 @@ void ExternalFSWatcher::slotDirChanged(const QString &dir)
 void ExternalFSWatcher::slotFireChanges()
 {
     DEBUG_FSWATCHER();
-    if ( --m_waitingEmitCounter == 0 ) { //no more changes queued (it is the LAST), time to notify
+    if (--m_waitingEmitCounter == 0) { //no more changes queued (it is the LAST), time to notify
         //the notification will not fired if either setCurrentPath() or setCurrentPaths()
         //was called after the change in the disk be noticed
-        if (m_lastChangedIndex != -1 &&
-                m_lastChangedIndex < m_setPaths.count() &&
-                m_setPaths.at(m_lastChangedIndex) == m_changedPath) {
+        if (m_lastChangedIndex != -1 && m_lastChangedIndex < m_setPaths.count() && m_setPaths.at(m_lastChangedIndex) == m_changedPath) {
             emit pathModified(m_changedPath);
             DEBUG_FSWATCHER_MSG("emit pathModified()");
         }
@@ -137,13 +129,10 @@ void ExternalFSWatcher::slotFireChanges()
     }
 }
 
-
-
 void ExternalFSWatcher::setIntervalToNotifyChanges(int ms)
 {
     m_msWaitTime = ms;
 }
-
 
 int ExternalFSWatcher::getIntervalToNotifyChanges() const
 {

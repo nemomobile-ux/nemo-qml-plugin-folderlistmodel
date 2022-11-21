@@ -27,23 +27,21 @@
 #include <QObject>
 #include <QStringList>
 
-
 class DirItemAbstractListModel;
 
-class DirSelection : public QObject
-{
+class DirSelection : public QObject {
     Q_OBJECT
 public:
-    explicit DirSelection(DirItemAbstractListModel *parent,  DirItemInfoList *listItems);
-    explicit DirSelection(QObject *parent = 0);
+    explicit DirSelection(DirItemAbstractListModel* parent, DirItemInfoList* listItems);
+    explicit DirSelection(QObject* parent = 0);
 
 public slots:
-    void        selectRange(int indexClicked);
-    void        selectAll();
-    void        clear();
-    void        toggleIndex(int index);
-    void        setIndex(int index, bool selected);
-    void        setMultiSelection(bool enable);
+    void selectRange(int indexClicked);
+    void selectAll();
+    void clear();
+    void toggleIndex(int index);
+    void setIndex(int index, bool selected);
+    void setMultiSelection(bool enable);
 
 public:
     Q_ENUMS(Mode)
@@ -51,16 +49,16 @@ public:
         Single,
         Multi
     };
-    Q_PROPERTY(int counter   READ counter   NOTIFY selectionChanged)
+    Q_PROPERTY(int counter READ counter NOTIFY selectionChanged)
     Q_PROPERTY(bool selectedAll READ selectedAll NOTIFY selectionChanged)
-    Q_PROPERTY(Mode mode  READ mode WRITE setMode NOTIFY modeChanged)
-    Q_INVOKABLE  QStringList selectedNames()      const;
-    Q_INVOKABLE  void        setMode(Mode m);
-    Q_INVOKABLE  QStringList selectedAbsFilePaths()  const;   //full path
-    Q_INVOKABLE  QList<int>  selectedIndexes()    const;
-    int                      counter()            const;
-    bool                     selectedAll()        const;
-    Mode                     mode()               const;
+    Q_PROPERTY(Mode mode READ mode WRITE setMode NOTIFY modeChanged)
+    Q_INVOKABLE QStringList selectedNames() const;
+    Q_INVOKABLE void setMode(Mode m);
+    Q_INVOKABLE QStringList selectedAbsFilePaths() const; //full path
+    Q_INVOKABLE QList<int> selectedIndexes() const;
+    int counter() const;
+    bool selectedAll() const;
+    Mode mode() const;
 
 public:
     /*!
@@ -93,27 +91,27 @@ public:
      *  \endcode
      *
      */
-    Q_INVOKABLE  void        select(int index, bool range, bool multiSelection );
+    Q_INVOKABLE void select(int index, bool range, bool multiSelection);
 
 public:
-    void        itemGoingToBeRemoved(const DirItemInfo &item);
-    void        itemGoingToBeReplaced(const DirItemInfo &oldItemInfo, const DirItemInfo &newItemInfo);
+    void itemGoingToBeRemoved(const DirItemInfo& item);
+    void itemGoingToBeReplaced(const DirItemInfo& oldItemInfo, const DirItemInfo& newItemInfo);
 
 private:
-    bool        priv_clear();
-    void        notifyChanges();
-    bool        priv_setIndex(int index, bool selected);
+    bool priv_clear();
+    void notifyChanges();
+    bool priv_setIndex(int index, bool selected);
 
 signals:
-    void        selectionChanged(int);
-    void        modeChanged(int);
+    void selectionChanged(int);
+    void modeChanged(int);
 
 private:
-    int                        m_selectedCounter;
-    DirItemAbstractListModel  *m_model;
-    DirItemInfoList           *m_listItems;
-    Mode                       m_mode;
-    int                        m_lastSelectedItem;
+    int m_selectedCounter;
+    DirItemAbstractListModel* m_model;
+    DirItemInfoList* m_listItems;
+    Mode m_mode;
+    int m_lastSelectedItem;
 };
 
 #endif // DIRSELECTION_H

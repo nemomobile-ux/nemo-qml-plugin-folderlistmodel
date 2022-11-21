@@ -21,15 +21,13 @@
 
 #include "diriteminfo.h"
 #include "locationurl.h"
-#include <sys/types.h>
 #include <sys/stat.h>
-
+#include <sys/types.h>
 
 QMimeDatabase DirItemInfoPrivate::mimeDatabase;
 
-
-DirItemInfoPrivate::DirItemInfoPrivate() :
-    _isValid(false)
+DirItemInfoPrivate::DirItemInfoPrivate()
+    : _isValid(false)
     , _isLocal(false)
     , _isRemote(false)
     , _isSelected(false)
@@ -50,12 +48,10 @@ DirItemInfoPrivate::DirItemInfoPrivate() :
     , _permissions(0)
     , _size(0)
 {
-
 }
 
-
-DirItemInfoPrivate::DirItemInfoPrivate(const DirItemInfoPrivate &other):
-    QSharedData(other)
+DirItemInfoPrivate::DirItemInfoPrivate(const DirItemInfoPrivate& other)
+    : QSharedData(other)
     , _isValid(other._isValid)
     , _isLocal(other._isLocal)
     , _isRemote(other._isRemote)
@@ -84,12 +80,10 @@ DirItemInfoPrivate::DirItemInfoPrivate(const DirItemInfoPrivate &other):
     , _normalizedPath(other._normalizedPath)
     , _authenticationPath(other._authenticationPath)
 {
-
 }
 
-
-DirItemInfoPrivate::DirItemInfoPrivate(const QFileInfo &fi):
-    _isValid(true)
+DirItemInfoPrivate::DirItemInfoPrivate(const QFileInfo& fi)
+    : _isValid(true)
     , _isLocal(true)
     , _isRemote(false)
     , _isSelected(false)
@@ -113,50 +107,54 @@ DirItemInfoPrivate::DirItemInfoPrivate(const QFileInfo &fi):
     setFileInfo(fi);
 }
 
-void DirItemInfoPrivate::setFileInfo(const QFileInfo &fi)
+void DirItemInfoPrivate::setFileInfo(const QFileInfo& fi)
 {
     if (fi.exists() && fi.isRelative()) {
         QFileInfo abs(fi.absoluteFilePath());
         setFileInfo(abs);
     } else {
-        _path           = fi.absolutePath();
+        _path = fi.absolutePath();
         _normalizedPath = _path;
-        _fileName       = fi.fileName();
-        _isAbsolute     = fi.isAbsolute();
-        _exists         = fi.exists();
-        _isDir          = fi.isDir();
-        _isFile         = fi.isFile();
-        _isSymLink      = fi.isSymLink();
-        _isRoot         = fi.isRoot();
-        _isReadable     = fi.isReadable();
-        _isWritable     = fi.isWritable();
-        _isExecutable   = fi.isExecutable();
-        _permissions    = fi.permissions();
-        _size           = fi.size();
-        _created        = fi.created();
-        _lastRead       = fi.lastRead();
-        _lastModified   = fi.lastModified();
+        _fileName = fi.fileName();
+        _isAbsolute = fi.isAbsolute();
+        _exists = fi.exists();
+        _isDir = fi.isDir();
+        _isFile = fi.isFile();
+        _isSymLink = fi.isSymLink();
+        _isRoot = fi.isRoot();
+        _isReadable = fi.isReadable();
+        _isWritable = fi.isWritable();
+        _isExecutable = fi.isExecutable();
+        _permissions = fi.permissions();
+        _size = fi.size();
+        _created = fi.created();
+        _lastRead = fi.lastRead();
+        _lastModified = fi.lastModified();
     }
 }
 
 //================================================================
 
-DirItemInfo::DirItemInfo(): d_ptr(new DirItemInfoPrivate())
-{ }
-
+DirItemInfo::DirItemInfo()
+    : d_ptr(new DirItemInfoPrivate())
+{
+}
 
 DirItemInfo::~DirItemInfo()
-{ }
+{
+}
 
-DirItemInfo::DirItemInfo(const QFileInfo &fi):
-    d_ptr(new DirItemInfoPrivate(fi))
-{ }
+DirItemInfo::DirItemInfo(const QFileInfo& fi)
+    : d_ptr(new DirItemInfoPrivate(fi))
+{
+}
 
-DirItemInfo::DirItemInfo(const QString &filePath):
-    d_ptr(  new DirItemInfoPrivate(QFileInfo(filePath)) )
-{ }
+DirItemInfo::DirItemInfo(const QString& filePath)
+    : d_ptr(new DirItemInfoPrivate(QFileInfo(filePath)))
+{
+}
 
-DirItemInfo::DirItemInfo(const DirItemInfo &other)
+DirItemInfo::DirItemInfo(const DirItemInfo& other)
 {
     d_ptr = other.d_ptr;
 }
@@ -219,7 +217,7 @@ QString DirItemInfo::absolutePath() const
     return d_ptr->_path;
 }
 
-bool  DirItemInfo::isReadable() const
+bool DirItemInfo::isReadable() const
 {
     return d_ptr->_isReadable;
 }
@@ -228,7 +226,7 @@ bool  DirItemInfo::isReadable() const
  * \brief DirItemInfo::isContentReadable() Expands the isReadable() idea, when it is a folder says if it is possible to get the content
  * \return true if the file/directory can be read, otherwise false.
  */
-bool  DirItemInfo::isContentReadable() const
+bool DirItemInfo::isContentReadable() const
 {
     bool readable = d_ptr->_isReadable;
 
@@ -251,15 +249,15 @@ bool DirItemInfo::isExecutable() const
 
 bool DirItemInfo::isRelative() const
 {
-    return ! isAbsolute();
+    return !isAbsolute();
 }
 
-bool  DirItemInfo::isAbsolute() const
+bool DirItemInfo::isAbsolute() const
 {
     return d_ptr->_isAbsolute;
 }
 
-bool  DirItemInfo::isFile() const
+bool DirItemInfo::isFile() const
 {
     return d_ptr->_isFile;
 }
@@ -279,7 +277,7 @@ bool DirItemInfo::isRoot() const
     return d_ptr->_isRoot;
 }
 
-QFile::Permissions  DirItemInfo::permissions() const
+QFile::Permissions DirItemInfo::permissions() const
 {
     return d_ptr->_permissions;
 }
@@ -304,14 +302,14 @@ QDateTime DirItemInfo::lastRead() const
     return d_ptr->_lastRead;
 }
 
-void DirItemInfo::setFile(const QString &dir, const QString &file)
+void DirItemInfo::setFile(const QString& dir, const QString& file)
 {
     QFileInfo f;
     f.setFile(dir, file);
     d_ptr->setFileInfo(f);
 }
 
-void DirItemInfo::setFile(const QString &fullname)
+void DirItemInfo::setFile(const QString& fullname)
 {
     QFileInfo f;
     f.setFile(fullname);
@@ -339,7 +337,7 @@ QString DirItemInfo::urlPath() const
     return filePathFrom(d_ptr->_normalizedPath);
 }
 
-QString DirItemInfo::filePathFrom(const QString &p) const
+QString DirItemInfo::filePathFrom(const QString& p) const
 {
     QString filepath;
 
@@ -397,35 +395,29 @@ bool DirItemInfo::needsAuthentication() const
 
 QString DirItemInfo::authenticationPath() const
 {
-    return  d_ptr->_authenticationPath;
+    return d_ptr->_authenticationPath;
 }
 
 /*!
  * \brief  DirItemInfo::fillFromStatBuf() This was copied from \ref QFileSystemMetaData::fillFromStatBuf()
  * \param statBuffer
  */
-void DirItemInfo::fillFromStatBuf(const struct stat &statBuffer)
+void DirItemInfo::fillFromStatBuf(const struct stat& statBuffer)
 {
-#define LinkType       0x00010000
-#define FileType       0x00020000
-#define DirectoryType  0x00040000
+#define LinkType 0x00010000
+#define FileType 0x00020000
+#define DirectoryType 0x00040000
 #define SequentialType 0x00800000
 
     //size
     d_ptr->_size = statBuffer.st_size;
 
     //times
-    d_ptr->_lastModified = statBuffer.st_mtime ?
-                           QDateTime::fromTime_t(statBuffer.st_mtime) :
-                           QDateTime(QDate(), QTime());
+    d_ptr->_lastModified = statBuffer.st_mtime ? QDateTime::fromTime_t(statBuffer.st_mtime) : QDateTime(QDate(), QTime());
 
-    d_ptr->_created = statBuffer.st_ctime ?
-                      QDateTime::fromTime_t(statBuffer.st_ctime) :
-                      d_ptr->_lastModified;
+    d_ptr->_created = statBuffer.st_ctime ? QDateTime::fromTime_t(statBuffer.st_ctime) : d_ptr->_lastModified;
 
-    d_ptr->_lastRead = statBuffer.st_atime ?
-                       QDateTime::fromTime_t(statBuffer.st_atime) :
-                       d_ptr->_lastModified;
+    d_ptr->_lastRead = statBuffer.st_atime ? QDateTime::fromTime_t(statBuffer.st_atime) : d_ptr->_lastModified;
 
     /*
      //user, group
@@ -441,14 +433,13 @@ void DirItemInfo::fillFromStatBuf(const struct stat &statBuffer)
      *   owner / belongs to group or / others
      */
     // quint32 userMatches     = 0;
-    QFile::Permissions readPermission  = 0;
+    QFile::Permissions readPermission = 0;
     QFile::Permissions writePermission = 0;
-    QFile::Permissions execPermission  = 0;
-
+    QFile::Permissions execPermission = 0;
 
     //owner permissions
     if (statBuffer.st_mode & S_IRUSR) {
-        readPermission  |= QFile::ReadOwner |  QFile::ReadUser;
+        readPermission |= QFile::ReadOwner | QFile::ReadUser;
     }
 
     if (statBuffer.st_mode & S_IWUSR) {
@@ -456,7 +447,7 @@ void DirItemInfo::fillFromStatBuf(const struct stat &statBuffer)
     }
 
     if (statBuffer.st_mode & S_IXUSR) {
-        execPermission  |= QFile::ExeOwner |  QFile::ExeUser;
+        execPermission |= QFile::ExeOwner | QFile::ExeUser;
     }
 
     //group permissions
@@ -518,7 +509,7 @@ void DirItemInfo::fillFromStatBuf(const struct stat &statBuffer)
     }
 }
 
-QString DirItemInfo::removeExtraSlashes(const QString &url, int firstSlashIndex)
+QString DirItemInfo::removeExtraSlashes(const QString& url, int firstSlashIndex)
 {
     QString ret;
 
@@ -534,7 +525,7 @@ QString DirItemInfo::removeExtraSlashes(const QString &url, int firstSlashIndex)
     }
 
     if (firstSlashIndex >= 0) {
-        while ( firstSlashIndex < url.length() && url.at(firstSlashIndex) == QDir::separator()) {
+        while (firstSlashIndex < url.length() && url.at(firstSlashIndex) == QDir::separator()) {
             ++firstSlashIndex;
         }
 
@@ -553,8 +544,7 @@ QString DirItemInfo::removeExtraSlashes(const QString &url, int firstSlashIndex)
 
     //replace any double slashes by just one
     for (int charCounter = ret.size() - 1; charCounter > 0; --charCounter) {
-        if (ret.at(charCounter) == QDir::separator() &&
-                ret.at(charCounter - 1) == QDir::separator()) {
+        if (ret.at(charCounter) == QDir::separator() && ret.at(charCounter - 1) == QDir::separator()) {
             ret.remove(charCounter, 1);
         }
     }
@@ -566,7 +556,7 @@ void DirItemInfo::setAsHost()
 {
     d_ptr->_isHost = true;
     d_ptr->_exists = true;
-    d_ptr->_isReadable   = true;
+    d_ptr->_isReadable = true;
     d_ptr->_isExecutable = true;
 }
 

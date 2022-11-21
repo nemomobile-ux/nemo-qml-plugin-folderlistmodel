@@ -25,45 +25,41 @@
 
 #include <QUrl>
 
-SmbItemInfo::SmbItemInfo() :  UrlItemInfo(), SmbObject(QLatin1String(0))
+SmbItemInfo::SmbItemInfo()
+    : UrlItemInfo()
+    , SmbObject(QLatin1String(0))
 {
-
 }
 
-SmbItemInfo::SmbItemInfo(const QString &urlPath, Const_SmbUtil_Ptr smb) :
-   UrlItemInfo(urlPath, LocationUrl::SmbURL)
-  ,SmbObject(urlPath, smb)
-{  
-    if (isValid() && !isRoot())
-    {
+SmbItemInfo::SmbItemInfo(const QString& urlPath, Const_SmbUtil_Ptr smb)
+    : UrlItemInfo(urlPath, LocationUrl::SmbURL)
+    , SmbObject(urlPath, smb)
+{
+    if (isValid() && !isRoot()) {
         setInfo(cleanUrl());
     }
 }
 
-
 SmbItemInfo::~SmbItemInfo()
 {
-
 }
 
-
 void SmbItemInfo::setInfo(const QString& smb_path)
-{   
-    SmbUtil *smb = const_cast<SmbUtil*> (m_smb);
+{
+    SmbUtil* smb = const_cast<SmbUtil*>(m_smb);
     //getStatInfo() is supposed to clear the struct stat
     struct stat st;
-    int ret  = smb->getStatInfo(smb_path, &st);
+    int ret = smb->getStatInfo(smb_path, &st);
     //lets start with true
-    d_ptr->_exists  = d_ptr->_isReadable = true;
-    switch(ret)
-    {
+    d_ptr->_exists = d_ptr->_isReadable = true;
+    switch (ret) {
     case SmbUtil::StatInvalid:
     case SmbUtil::StatDoesNotExist:
-         //reset _isHost because it might be set in UrlItemInfo
-         d_ptr->_isHost = false;
-         d_ptr->_exists  = d_ptr->_isReadable = false;
-         break;
-    case SmbUtil::StatDir:                     
+        //reset _isHost because it might be set in UrlItemInfo
+        d_ptr->_isHost = false;
+        d_ptr->_exists = d_ptr->_isReadable = false;
+        break;
+    case SmbUtil::StatDir:
         break;
     case SmbUtil::StatHost:
         d_ptr->_isHost = true;
@@ -87,7 +83,6 @@ void SmbItemInfo::setInfo(const QString& smb_path)
     d_ptr->_authenticationPath = sharePath();
 }
 
-
 /*!
  * \brief SmbItemInfo::sharePath() returns the share part of the item
  * \return NULL if the item is root
@@ -95,63 +90,55 @@ void SmbItemInfo::setInfo(const QString& smb_path)
 QString SmbItemInfo::sharePath() const
 {
     QString share;
-    if (isWorkGroup() || isHost() || isShare())
-    {
-           share = absoluteFilePath();
-    }
-    else
-    if (!isRoot())
-    {
+    if (isWorkGroup() || isHost() || isShare()) {
+        share = absoluteFilePath();
+    } else if (!isRoot()) {
         //0 1 2 3 4 6
         //s m b : / /    smb://host/share[/dir]
         int slashIndex = 6;
         int found = 0;
         QString fullpath(absoluteFilePath());
-        for (; found < 2 && slashIndex != -1; ++found)
-        {
-            slashIndex = fullpath.indexOf(QDir::separator(), slashIndex +1);
+        for (; found < 2 && slashIndex != -1; ++found) {
+            slashIndex = fullpath.indexOf(QDir::separator(), slashIndex + 1);
         }
-        switch(found)
-        {
-          case 1: share = fullpath; break;
-          case 2: share = fullpath.left(slashIndex); break;
-          default: break;
+        switch (found) {
+        case 1:
+            share = fullpath;
+            break;
+        case 2:
+            share = fullpath.left(slashIndex);
+            break;
+        default:
+            break;
         }
     }
     return share;
 }
 
-
-void SmbItemInfo::setFile(const QString &dir, const QString &file)
+void SmbItemInfo::setFile(const QString& dir, const QString& file)
 {
     QString smb_path;
-    if (dir.startsWith(LocationUrl::SmbURL))
-    {
+    if (dir.startsWith(LocationUrl::SmbURL)) {
         smb_path = dir;
-    }
-    else
-    {
+    } else {
         QUrl url(urlPath());
         QFileInfo f(url.path() + QDir::separator() + dir);
         url.setPath(f.canonicalFilePath());
         smb_path = url.toString();
     }
-    if (!file.isEmpty())
-    {
+    if (!file.isEmpty()) {
         smb_path += QDir::separator() + file;
     }
-    SmbItemInfo *other  = new SmbItemInfo( LocationUrl::SmbURL + DirItemInfo::removeExtraSlashes(smb_path),
-                                           m_smb);
-    if (other->isValid())
-    {
+    SmbItemInfo* other = new SmbItemInfo(LocationUrl::SmbURL + DirItemInfo::removeExtraSlashes(smb_path),
+        m_smb);
+    if (other->isValid()) {
         *this = *other;
     }
 
     delete other; //always delete
 }
 
-void SmbItemInfo::setFile(const QString &smb_path)
+void SmbItemInfo::setFile(const QString& smb_path)
 {
     return setFile(smb_path, QLatin1String(0));
 }
-

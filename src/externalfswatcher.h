@@ -25,8 +25,7 @@
 #include <QFileSystemWatcher>
 #include <QStringList>
 
-#define DEFAULT_NOTICATION_PERIOD  500
-
+#define DEFAULT_NOTICATION_PERIOD 500
 
 /*!
  * \brief The ExternalFSWatcher class watches for external changes in Disk emitting pathModified() signal.
@@ -48,39 +47,38 @@
  *       will be notified as changed. It may possible that it goes to a loop if all the paths were modified,
  *       but the loop finishes when the last one from the list is modified.
  */
-class ExternalFSWatcher : public QFileSystemWatcher
-{
+class ExternalFSWatcher : public QFileSystemWatcher {
     Q_OBJECT
 public:
-    explicit ExternalFSWatcher(QObject *parent = 0);
-    int      getIntervalToNotifyChanges() const;
+    explicit ExternalFSWatcher(QObject* parent = 0);
+    int getIntervalToNotifyChanges() const;
 
-    inline const QStringList &pathsWatched() const
+    inline const QStringList& pathsWatched() const
     {
         return m_setPaths;
     }
 
 signals:
-    void      pathModified(const QString &path);
+    void pathModified(const QString& path);
 
 public slots:
-    void      setCurrentPath(const QString &curPath);
-    void      setCurrentPaths(const QStringList &paths);
-    void      setIntervalToNotifyChanges(int ms);
+    void setCurrentPath(const QString& curPath);
+    void setCurrentPaths(const QStringList& paths);
+    void setIntervalToNotifyChanges(int ms);
 
 private slots:
-    void      slotDirChanged(const QString &);
-    void      slotFireChanges();
+    void slotDirChanged(const QString&);
+    void slotFireChanges();
 
 private:
-    void      clearPaths();
+    void clearPaths();
 
 private:
     QStringList m_setPaths;
-    QString     m_changedPath;
-    unsigned    m_waitingEmitCounter;
-    int         m_msWaitTime;
-    int         m_lastChangedIndex;
+    QString m_changedPath;
+    unsigned m_waitingEmitCounter;
+    int m_msWaitTime;
+    int m_lastChangedIndex;
 };
 
 #endif // EXTERNALFSWATCHER_H

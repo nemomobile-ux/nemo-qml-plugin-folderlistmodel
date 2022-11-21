@@ -32,16 +32,15 @@
 #ifndef DIRMODEL_H
 #define DIRMODEL_H
 
-
-#include <QStringList>
 #include <QDir>
-#include <QSet>
 #include <QQmlParserStatus>
+#include <QSet>
+#include <QStringList>
 
-#include "iorequest.h"
-#include "filecompare.h"
 #include "diritemabstractlistmodel.h"
 #include "diriteminfo.h"
+#include "filecompare.h"
+#include "iorequest.h"
 
 class FileSystemAction;
 class Clipboard;
@@ -51,8 +50,7 @@ class Location;
 class ExternalFSWatcher;
 class NetAuthenticationDataList;
 
-class DirModel : public DirItemAbstractListModel, public QQmlParserStatus
-{
+class DirModel : public DirItemAbstractListModel, public QQmlParserStatus {
     Q_OBJECT
 
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
@@ -64,7 +62,7 @@ class DirModel : public DirItemAbstractListModel, public QQmlParserStatus
     Q_PROPERTY(bool readsMediaMetadata READ readsMediaMetadata WRITE setReadsMediaMetadata NOTIFY readsMediaMetadataChanged)
     Q_PROPERTY(bool showDirectories READ showDirectories WRITE setShowDirectories NOTIFY showDirectoriesChanged)
     Q_PROPERTY(QStringList nameFilters READ nameFilters WRITE setNameFilters NOTIFY nameFiltersChanged)
-    Q_PROPERTY(DirSelection *selectionObject READ selectionObject CONSTANT)
+    Q_PROPERTY(DirSelection* selectionObject READ selectionObject CONSTANT)
     Q_PROPERTY(QString parentPath READ parentPath NOTIFY pathChanged)
     Q_PROPERTY(bool showHiddenFiles READ getShowHiddenFiles WRITE setShowHiddenFiles NOTIFY showHiddenFilesChanged)
     Q_PROPERTY(bool onlyAllowedPaths READ getOnlyAllowedPaths WRITE setOnlyAllowedPaths NOTIFY onlyAllowedPathsChanged)
@@ -91,15 +89,15 @@ public:
         MimeTypeRole,
         MimeTypeDescriptionRole,
         IsDirRole,
-        IsHostRole,         //!< it can also be used for other protocols than smb/cifs
+        IsHostRole, //!< it can also be used for other protocols than smb/cifs
         IsRemoteRole,
         IsLocalRole,
         NeedsAuthenticationRole,
         IsSmbWorkgroupRole,
         IsSmbShareRole,
-        IsSharedDirRole,    //!< it can also be used for other protocols than smb/cifs
-        IsSharingAllowedRole,//!< true for local directories (not in Trash) and not IsSharedDirRole
-        IsBrowsableRole,     //!< any Dir, Host, WorkGroup or Share
+        IsSharedDirRole, //!< it can also be used for other protocols than smb/cifs
+        IsSharingAllowedRole, //!< true for local directories (not in Trash) and not IsSharedDirRole
+        IsBrowsableRole, //!< any Dir, Host, WorkGroup or Share
         IsFileRole,
         IsReadableRole,
         IsWritableRole,
@@ -116,63 +114,62 @@ public:
     };
 
 public:
-    explicit DirModel(QObject *parent = 0);
+    explicit DirModel(QObject* parent = 0);
     ~DirModel();
 
     // TODO: Make them properties
     Q_INVOKABLE QDateTime curPathAccessedDate() const;
-    Q_INVOKABLE QDateTime curPathCreatedDate()  const;
+    Q_INVOKABLE QDateTime curPathCreatedDate() const;
     Q_INVOKABLE QDateTime curPathModifiedDate() const;
     Q_INVOKABLE QString curPathAccessedDateLocaleShort() const;
-    Q_INVOKABLE QString curPathCreatedDateLocaleShort()  const;
+    Q_INVOKABLE QString curPathCreatedDateLocaleShort() const;
     Q_INVOKABLE QString curPathModifiedDateLocaleShort() const;
     Q_INVOKABLE bool curPathIsWritable() const;
 
-    Q_INVOKABLE void rm(const QStringList &paths);
-    Q_INVOKABLE bool rename(const QString &oldName, const QString &newName);
-    Q_INVOKABLE bool rename(int row, const QString &newName);
-    Q_INVOKABLE bool mkdir(const QString &newdir);
-    Q_INVOKABLE bool touch(const QString &newfile);
+    Q_INVOKABLE void rm(const QStringList& paths);
+    Q_INVOKABLE bool rename(const QString& oldName, const QString& newName);
+    Q_INVOKABLE bool rename(int row, const QString& newName);
+    Q_INVOKABLE bool mkdir(const QString& newdir);
+    Q_INVOKABLE bool touch(const QString& newfile);
 
-    Q_INVOKABLE QString getIcon(const QString &path) const;
+    Q_INVOKABLE QString getIcon(const QString& path) const;
 
     Q_INVOKABLE QString homePath() const;
 
     Q_INVOKABLE QString lastFolderVisited() const;
 
-
     /*!
      *    \brief Tries to make the directory pointed by row as the current to be browsed
      *    \return true if row points to a directory and the directory is readble, false otherwise
      */
-    Q_INVOKABLE  bool cdIntoIndex(int row);
-    Q_INVOKABLE  bool cdIntoPath(const QString &filename);
+    Q_INVOKABLE bool cdIntoIndex(int row);
+    Q_INVOKABLE bool cdIntoPath(const QString& filename);
 
     /*!
      * \brief copyIndex() puts the item pointed by \a row (dir or file) into the clipboard
      * \param row points to the item file or directory
      */
-    Q_INVOKABLE void  copyIndex(int row);
+    Q_INVOKABLE void copyIndex(int row);
 
     /*!
      *  \brief copyPaths(const QStringList& urls) several items (dirs or files) into the clipboard
      *  \param items  fullpathnames or names only
      */
-    Q_INVOKABLE void  copyPaths(const QStringList &items);
+    Q_INVOKABLE void copyPaths(const QStringList& items);
 
     /*!
      * \brief cutIndex() puts the item into the clipboard as \ref copy(),
      *        mark the item to be removed after \ref paste()
      * \param row points to the item file or directory
      */
-    Q_INVOKABLE void  cutIndex(int row);
+    Q_INVOKABLE void cutIndex(int row);
 
     /*!
      *  \brief cut() puts several items (dirs or files) into the clipboard as \ref copy(),
      *         mark the item to be removed after \ref paste()
      *   \param items  fullpathnames or names only
      */
-    Q_INVOKABLE void  cutPaths(const QStringList &items);
+    Q_INVOKABLE void cutPaths(const QStringList& items);
 
     /*!
      * \brief removeIndex();  remove a item file or directory
@@ -187,7 +184,7 @@ public:
     /*!
      *  Just calls \ref rm()
      */
-    Q_INVOKABLE void removePaths(const QStringList &items);
+    Q_INVOKABLE void removePaths(const QStringList& items);
 
     /*!
      *  Tries to open a file using a suitable application, if the index points to a directory
@@ -195,7 +192,7 @@ public:
      *
      *  \note Qt uses Qt QDesktopServices::openUrl()
      */
-    Q_INVOKABLE bool  openIndex(int row);
+    Q_INVOKABLE bool openIndex(int row);
 
     /*!
      *  Same as \ref openIndex() but using a file name instead of index
@@ -204,7 +201,7 @@ public:
      *
      *  \sa \ref cdIntoPath()
      */
-    Q_INVOKABLE bool  openPath(const QString &filename);
+    Q_INVOKABLE bool openPath(const QString& filename);
 
     /*!
      *   \brief getProgressCounter() returns the number of \ref progress() notifications an Action will perform
@@ -217,21 +214,20 @@ public:
      *         will send the Action full information, it will allow to have multi thread Actions.
      *         Also \ref cancelAction() needs to  change
      */
-    Q_INVOKABLE int   getProgressCounter() const;
+    Q_INVOKABLE int getProgressCounter() const;
 
     // some helper functions that can be useful to other QML applications than File Manager
-    Q_INVOKABLE bool existsDir(const QString  &folderName) const;
-    Q_INVOKABLE bool canReadDir(const QString &folderName) const;
-    Q_INVOKABLE bool existsFile(const QString &fileName) const;
-    Q_INVOKABLE bool canReadFile(const QString &fileName) const;
+    Q_INVOKABLE bool existsDir(const QString& folderName) const;
+    Q_INVOKABLE bool canReadDir(const QString& folderName) const;
+    Q_INVOKABLE bool existsFile(const QString& fileName) const;
+    Q_INVOKABLE bool canReadFile(const QString& fileName) const;
 
     // Trash functions
-    Q_INVOKABLE  void  moveIndexToTrash(int index);
+    Q_INVOKABLE void moveIndexToTrash(int index);
 
-    Q_INVOKABLE  void  restoreIndexFromTrash(int index);
+    Q_INVOKABLE void restoreIndexFromTrash(int index);
 
-
-    Q_INVOKABLE  void  setPathWithAuthentication(const QString &path, const QString &user, const QString &password, bool  savePassword);
+    Q_INVOKABLE void setPathWithAuthentication(const QString& path, const QString& user, const QString& password, bool savePassword);
 
     //download functions
     //
@@ -239,14 +235,14 @@ public:
      *
      * \return true if the download could be started, othewise false
      */
-    Q_INVOKABLE  bool download(int index);
+    Q_INVOKABLE bool download(int index);
 
     /*! \brief downloadAndSaveAs(int index, const QString& filename) download file pointed by \a index and save it as \a filename
      *
      * \return true if the download could be started, othewise false
      *
      */
-    Q_INVOKABLE  bool downloadAndSaveAs(int index, const QString &filename);
+    Q_INVOKABLE bool downloadAndSaveAs(int index, const QString& filename);
 
     /*! \brief downloadAsTemporaryFile(int index)  save download as temporary, useful to open remote files
      *
@@ -255,10 +251,10 @@ public:
      * \return true if the download could be started, othewise false
      *
      */
-    Q_INVOKABLE  bool downloadAsTemporaryFile(int index);
+    Q_INVOKABLE bool downloadAsTemporaryFile(int index);
 
     // TODO: this won't be safe if the model can change under the holder of the row
-    Q_INVOKABLE QVariant data(int row, const QByteArray &stringRole) const;
+    Q_INVOKABLE QVariant data(int row, const QByteArray& stringRole) const;
     Q_INVOKABLE void refresh()
     {
         // just some syntactical sugar really
@@ -268,12 +264,12 @@ public:
     static void registerMetaTypes();
 
     //DirItemAbstractListModel
-    virtual int getIndex(const QString &name);
+    virtual int getIndex(const QString& name);
     virtual void notifyItemChanged(int row);
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const;
 
-    int rowCount(const QModelIndex &index = QModelIndex()) const
+    int rowCount(const QModelIndex& index = QModelIndex()) const
     {
         if (index.parent() != QModelIndex())
             return 0;
@@ -285,8 +281,8 @@ public:
     {
         return mCurrentDir;
     }
-    void setPath(const QString &pathName, const QString &user = QString(),
-                 const QString &password = QString(), bool savePassword = false);
+    void setPath(const QString& pathName, const QString& user = QString(),
+        const QString& password = QString(), bool savePassword = false);
 
     bool canGoBack() const;
     bool awaitingResults() const;
@@ -296,19 +292,18 @@ public:
     bool showDirectories() const;
     QStringList nameFilters() const;
 
-    void setNameFilters(const QStringList &nameFilters);
+    void setNameFilters(const QStringList& nameFilters);
 
-    DirSelection *selectionObject() const;
+    DirSelection* selectionObject() const;
 
     void classBegin();
     // WORKAROUND: check componentComplete() definition in .cpp file
     void componentComplete();
 
     static QString getIcon(QString absoluteFilePath, QMimeType mime, bool isSmbWorkgroup = false,
-                           bool isBrowsable = false, bool isHost = false);
+        bool isBrowsable = false, bool isHost = false);
 
     QString parentPath() const;
-
 
     bool getShowHiddenFiles() const;
     bool getOnlyAllowedPaths() const;
@@ -323,51 +318,50 @@ public:
 
     Q_ENUMS(SortOrder)
     enum SortOrder {
-        SortAscending   = Qt::AscendingOrder,
+        SortAscending = Qt::AscendingOrder,
         SortDescending = Qt::DescendingOrder
     };
     SortOrder getSortOrder() const;
 
-
     int getClipboardUrlsCounter() const;
-    bool  getEnabledExternalFSWatcher() const;
-    void  restoreIndexesFromTrash(const QList<int> &);
-    void  moveIndexesToTrash(const QList<int> &);
+    bool getEnabledExternalFSWatcher() const;
+    void restoreIndexesFromTrash(const QList<int>&);
+    void moveIndexesToTrash(const QList<int>&);
 
     Q_INVOKABLE QString getSearchString();
     Q_INVOKABLE void setSearchString(QString searchString);
 
-public slots:   // Also invokable from QML
+public slots: // Also invokable from QML
     /*!
        * \brief copySelection() copy selected items to the clipboard
        */
-    void  copySelection();
+    void copySelection();
 
     /*!
      * \brief cutSelection() cut selected items to the clipboard
      */
-    void  cutSelection();
+    void cutSelection();
 
     /*!
      * \brief removeSelection() remove selected items, it handles Trash items
      */
-    void  removeSelection();
+    void removeSelection();
 
     /*!
      * \brief moveSelectionToTrash() move selected items from Local Disk (only) to Local Trash
      */
-    void  moveSelectionToTrash();
+    void moveSelectionToTrash();
 
     /*!
      * \brief restoreSelectionFromTrash() restore selected trash items to their orginal location
      */
-    void  restoreSelectionFromTrash();
+    void restoreSelectionFromTrash();
 
     /*!
      * \brief restoreTrash() restore all items being actually browsed in the Trash
      *
      */
-    void   restoreTrash();
+    void restoreTrash();
 
     /*!
      * \brief emptyTrash() remove definitely all items being actually browsed in the Trash
@@ -375,13 +369,13 @@ public slots:   // Also invokable from QML
      *  \sa \ref removeSelection() and \ref rm()
      *
      */
-    void  emptyTrash();
+    void emptyTrash();
 
     /*!
      * \brief goHome() goes to user home dir
      *  Go to user home dir, we may have a tab for places or something like that
      */
-    void  goHome();
+    void goHome();
 
     /*!
      * \brief goTrash() goes to logical folder trash:///
@@ -400,7 +394,7 @@ public slots:   // Also invokable from QML
      *  It can work as a back function if there is no user input path
      * \return true if it was possible to change to parent dir, otherwise false
      */
-    bool  cdUp();
+    bool cdUp();
 
     /*!
      * \brief paste() copy item(s) from \ref copy() and \ref paste() into the current directory
@@ -432,7 +426,6 @@ public slots:   // Also invokable from QML
     void setSortOrder(SortOrder order);
     void setEnabledExternalFSWatcher(bool enable);
 
-
     void toggleShowDirectories();
     void toggleShowHiddenFiles();
     void toggleSortOrder();
@@ -441,16 +434,16 @@ public slots:   // Also invokable from QML
     /*!
      * \brief Adds a directory to the set of directories that are accessible when "onlyAllowedPaths" property is set.
      */
-    inline void addAllowedDirectory(const QString &allowedDirAbsolutePath)
+    inline void addAllowedDirectory(const QString& allowedDirAbsolutePath)
     {
         m_allowedDirs << allowedDirAbsolutePath;
     }
 
-    inline void removeAllowedDirectory(const QString &allowedDirAbsolutePath)
+    inline void removeAllowedDirectory(const QString& allowedDirAbsolutePath)
     {
         m_allowedDirs.remove(allowedDirAbsolutePath);
     }
-    bool isAllowedPath(const QString &absolutePath) const;
+    bool isAllowedPath(const QString& absolutePath) const;
 
     bool getSearchFileContents();
     void setSearchFileContents(bool searchInFiles);
@@ -467,7 +460,7 @@ public slots:   // Also invokable from QML
     void terminateIORequest();
 
 public slots:
-    void onItemsAdded(const DirItemInfoList &newFiles);
+    void onItemsAdded(const DirItemInfoList& newFiles);
     void onItemsFetched();
 
 private:
@@ -483,7 +476,7 @@ private:
     bool mImporting;
     bool mReadsMediaMetadata;
     QString mCurrentDir;
-    DirItemInfoList  mDirectoryContents;
+    DirItemInfoList mDirectoryContents;
     QString mSearchString;
 
 signals:
@@ -495,8 +488,8 @@ signals:
     void isRecursiveChanged();
     void readsMediaMetadataChanged();
     void showDirectoriesChanged();
-    void pathChanged(const QString &newPath);
-    void error(const QString &errorTitle, const QString &errorMessage);
+    void pathChanged(const QString& newPath);
+    void error(const QString& errorTitle, const QString& errorMessage);
 
     /*!
      * \brief needsAuthentication()
@@ -509,7 +502,7 @@ signals:
      * \param user       current user being used
      * \param urlPath    the current URL asked to be browsed
      */
-    void     needsAuthentication(const QString &user, const QString &urlPath);
+    void needsAuthentication(const QString& user, const QString& urlPath);
 
     /*!
      * \brief insertedRow()
@@ -519,7 +512,7 @@ signals:
      *
      *  It can be used to make the new row visible to the user doing a scroll to
      */
-    void  insertedRow(int row);
+    void insertedRow(int row);
 
     /*!
      * \brief progress()
@@ -529,20 +522,20 @@ signals:
      * \param totalItems  total of items including recursive directories content
      * \param percent     a percent done
      */
-    void     progress(int curItem, int totalItems, int percent);
+    void progress(int curItem, int totalItems, int percent);
 
-    void     showHiddenFilesChanged();
-    void     onlyAllowedPathsChanged();
-    void     sortByChanged();
-    void     sortOrderChanged();
-    void     clipboardChanged();
-    void     enabledExternalFSWatcherChanged(bool);
+    void showHiddenFilesChanged();
+    void onlyAllowedPathsChanged();
+    void sortByChanged();
+    void sortOrderChanged();
+    void clipboardChanged();
+    void enabledExternalFSWatcherChanged(bool);
 
     /*!
      * \brief downloadTemporaryComplete() says that download has been completed and
      *    the \a filename is ready to be used, filename is a full pathname
      */
-    void     downloadTemporaryComplete(const QString &filename);
+    void downloadTemporaryComplete(const QString& filename);
 
     void searchStringChanged(QString searchString);
     void searchFileContentsChanged(bool searchFileContents);
@@ -550,70 +543,68 @@ signals:
     void importingChanged(bool importing);
 
 private slots:
-    void onItemRemoved(const DirItemInfo &);
-    void onItemAdded(const DirItemInfo &);
-    void onItemChanged(const DirItemInfo &);
+    void onItemRemoved(const DirItemInfo&);
+    void onItemAdded(const DirItemInfo&);
+    void onItemChanged(const DirItemInfo&);
 
 private:
-    int           addItem(const DirItemInfo &fi);
-    void          setCompareAndReorder();
-    int           rowOfItem(const DirItemInfo &fi);
-    QDir::Filters currentDirFilter()  const;
-    QString       dirItems(const DirItemInfo &fi) const;
-    bool          cdIntoItem(const DirItemInfo &fi);
-    bool          openItem(const DirItemInfo &fi);
-    DirItemInfo   setParentIfRelative(const QString &fileOrDir) const;
-    void          setPathFromCurrentLocation();
+    int addItem(const DirItemInfo& fi);
+    void setCompareAndReorder();
+    int rowOfItem(const DirItemInfo& fi);
+    QDir::Filters currentDirFilter() const;
+    QString dirItems(const DirItemInfo& fi) const;
+    bool cdIntoItem(const DirItemInfo& fi);
+    bool openItem(const DirItemInfo& fi);
+    DirItemInfo setParentIfRelative(const QString& fileOrDir) const;
+    void setPathFromCurrentLocation();
 
 private:
-    void          startExternalFsWatcher();
-    void          stoptExternalFsWatcher();
-    void          clear();
+    void startExternalFsWatcher();
+    void stoptExternalFsWatcher();
+    void clear();
 
 private slots:
-    void          onItemAddedOutsideFm(const DirItemInfo &fi);
-    void          onItemRemovedOutSideFm(const DirItemInfo &);
-    void          onItemChangedOutSideFm(const DirItemInfo &fi);
-    void          onThereAreExternalChanges(const QString &);
-    void          onExternalFsWorkerFinished(int);
-
-
-private:
-    bool                mQmlCompleted;
-    bool                mShowHiddenFiles;
-    bool                mOnlyAllowedPaths;
-    SortBy              mSortBy;
-    SortOrder           mSortOrder;
-    CompareFunction     mCompareFunction;
-    bool                mExtFSWatcher;
-    Clipboard          *mClipboard;
-    DirSelection       *mSelection;
-    NetAuthenticationDataList *mAuthData;
-    LocationsFactory   *mLocationFactory;
-    Location           *mCurLocation;
-    QStringList         mPathList;    //!< it will be used for goBack()
-    QString             mQmlCachePath;
+    void onItemAddedOutsideFm(const DirItemInfo& fi);
+    void onItemRemovedOutSideFm(const DirItemInfo&);
+    void onItemChangedOutSideFm(const DirItemInfo& fi);
+    void onThereAreExternalChanges(const QString&);
+    void onExternalFsWorkerFinished(int);
 
 private:
-    FileSystemAction    *m_fsAction;  //!< it does file system recursive remove/copy/move
-    QString  fileSize(qint64 size)  const;
+    bool mQmlCompleted;
+    bool mShowHiddenFiles;
+    bool mOnlyAllowedPaths;
+    SortBy mSortBy;
+    SortOrder mSortOrder;
+    CompareFunction mCompareFunction;
+    bool mExtFSWatcher;
+    Clipboard* mClipboard;
+    DirSelection* mSelection;
+    NetAuthenticationDataList* mAuthData;
+    LocationsFactory* mLocationFactory;
+    Location* mCurLocation;
+    QStringList mPathList; //!< it will be used for goBack()
+    QString mQmlCachePath;
+
+private:
+    FileSystemAction* m_fsAction; //!< it does file system recursive remove/copy/move
+    QString fileSize(qint64 size) const;
 #ifndef DO_NOT_USE_TAG_LIB
-    QVariant getAudioMetaData(const QFileInfo &fi, int role) const;
+    QVariant getAudioMetaData(const QFileInfo& fi, int role) const;
 #endif
     QSet<QString> m_allowedDirs;
 
-//[0]
+    //[0]
 
 #if defined(REGRESSION_TEST_FOLDERLISTMODEL)
-    ExternalFSWatcher *getExternalFSWatcher() const;
-    virtual int columnCount(const QModelIndex &parent = QModelIndex()) const;
-    virtual QVariant  headerData(int section, Qt::Orientation orientation, int role) const;
+    ExternalFSWatcher* getExternalFSWatcher() const;
+    virtual int columnCount(const QModelIndex& parent = QModelIndex()) const;
+    virtual QVariant headerData(int section, Qt::Orientation orientation, int role) const;
     friend class TestDirModel;
 #endif
 
-    bool allowAccess(const DirItemInfo &fi) const;
+    bool allowAccess(const DirItemInfo& fi) const;
     bool allowCurrentPathAccess() const;
 };
-
 
 #endif // DIRMODEL_H

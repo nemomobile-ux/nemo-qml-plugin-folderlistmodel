@@ -23,43 +23,40 @@
 #include "smbutil.h"
 #include <QThread>
 
-
 #define SECOND_IN_MILLISECONDS 60000
 
 /*!
  * \brief The SmbPlacesThread class gets the list of shares on a secondary thread
  */
-class SmbPlacesThread : public QThread
-{
+class SmbPlacesThread : public QThread {
 public:
-  SmbPlacesThread(QObject *parent = 0): QThread(parent)
-  {}
-  inline QStringList getShareList() { return shares; }
+    SmbPlacesThread(QObject* parent = 0)
+        : QThread(parent)
+    {
+    }
+    inline QStringList getShareList() { return shares; }
+
 protected:
-   virtual void run()
-   {
-      SmbUtil  smb;
-      shares  = smb.lisShares();
-   }
+    virtual void run()
+    {
+        SmbUtil smb;
+        shares = smb.lisShares();
+    }
 
 private:
-   QStringList shares;
+    QStringList shares;
 };
-
-
 
 //===============================================================================================
 /*!
  * \brief SmbPlaces::SmbPlaces
  * \param parent
  */
-SmbPlaces::SmbPlaces(QObject *parent) :
-    QObject(parent)
-   ,m_thread(0)
+SmbPlaces::SmbPlaces(QObject* parent)
+    : QObject(parent)
+    , m_thread(0)
 {
-
 }
-
 
 //===============================================================================================
 /*!
@@ -67,10 +64,9 @@ SmbPlaces::SmbPlaces(QObject *parent) :
  */
 SmbPlaces::~SmbPlaces()
 {
-    if (m_thread)
-    {
-        m_thread->quit();                                 // finish the thead, the information is no longer necessary
-        m_thread->wait( 3600 * SECOND_IN_MILLISECONDS );  // wait up to an hour
+    if (m_thread) {
+        m_thread->quit(); // finish the thead, the information is no longer necessary
+        m_thread->wait(3600 * SECOND_IN_MILLISECONDS); // wait up to an hour
         delete m_thread;
     }
 }
@@ -82,8 +78,8 @@ SmbPlaces::~SmbPlaces()
  */
 QStringList SmbPlaces::listPlacesSync()
 {
-    SmbUtil  smb; 
-    m_sharesList = smb.lisShares();  
+    SmbUtil smb;
+    m_sharesList = smb.lisShares();
     return m_sharesList;
 }
 
@@ -95,18 +91,15 @@ QStringList SmbPlaces::listPlacesSync()
  */
 void SmbPlaces::listPlacesAsync()
 {
-    if (m_thread == 0)
-    {
-       m_thread = new SmbPlacesThread(this);
-       connect(m_thread, SIGNAL(finished()),
-               this,     SLOT(onSmbPlacesThreadFinished()));
+    if (m_thread == 0) {
+        m_thread = new SmbPlacesThread(this);
+        connect(m_thread, SIGNAL(finished()),
+            this, SLOT(onSmbPlacesThreadFinished()));
     }
-    if (!m_thread->isRunning())
-    {
-      m_thread->start();
+    if (!m_thread->isRunning()) {
+        m_thread->start();
     }
 }
-
 
 //===============================================================================================
 /*!
@@ -118,7 +111,6 @@ QStringList SmbPlaces::gePlaces() const
     return m_sharesList;
 }
 
-
 //===============================================================================================
 /*!
  * \brief SmbPlaces::onSmbPlacesThreadFinished
@@ -127,8 +119,8 @@ QStringList SmbPlaces::gePlaces() const
  */
 void SmbPlaces::onSmbPlacesThreadFinished()
 {
-   m_sharesList = m_thread->getShareList();
-   m_thread->deleteLater();
-   m_thread = 0;
-   emit sharesList(m_sharesList);
+    m_sharesList = m_thread->getShareList();
+    m_thread->deleteLater();
+    m_thread = 0;
+    emit sharesList(m_sharesList);
 }

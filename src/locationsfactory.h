@@ -24,8 +24,8 @@
 
 #include "location.h"
 
-#include <QObject>
 #include <QList>
+#include <QObject>
 
 class DirItemInfo;
 class NetAuthenticationDataList;
@@ -50,22 +50,21 @@ class NetAuthenticationData;
  *
  * \note Due to current File Manager UI typing method both: "file:" and "trash:" are supported
  */
-class LocationsFactory : public QObject
-{
+class LocationsFactory : public QObject {
     Q_OBJECT
 public:
-    explicit LocationsFactory(QObject *parent = 0);
+    explicit LocationsFactory(QObject* parent = 0);
     ~LocationsFactory();
 
-    inline  Location *getLocation(int index) const
+    inline Location* getLocation(int index) const
     {
         return m_locations.at(index);
     }
-    inline  Location *getDiskLocation()  const
+    inline Location* getDiskLocation() const
     {
         return getLocation(Location::LocalDisk);
     }
-    inline  Location *getTrashLocation() const
+    inline Location* getTrashLocation() const
     {
         return getLocation(Location::TrashDisk);
     }
@@ -75,7 +74,7 @@ public:
      * \param urlPath  urlPath the url like: file:///Item trash:///item /item, it MUST point to a valid Directory
      * \return   The location which supports the \a  urlPath
      */
-    Location *parse(const QString &urlPath);
+    Location* parse(const QString& urlPath);
 
     /*!
      * \brief setNewPath() Sets a new path, it can be in the current location or on another location
@@ -90,16 +89,16 @@ public:
      *
      *  \sa \ref parse() \ref location()
      */
-    Location *setNewPath(const QString &urlPath,
-                         const QString &user = QString(),
-                         const QString &password = QString(),
-                         bool savePassword = false);
+    Location* setNewPath(const QString& urlPath,
+        const QString& user = QString(),
+        const QString& password = QString(),
+        bool savePassword = false);
 
     /*!
      * \brief location()
      * \return The current location
      */
-    Location *currentLocation() const
+    Location* currentLocation() const
     {
         return m_curLoc;
     }
@@ -108,7 +107,7 @@ public:
      * \brief availableLocations()
      * \return
      */
-    const QList<Location *> &
+    const QList<Location*>&
     availableLocations() const
     {
         return m_locations;
@@ -124,7 +123,7 @@ public:
      *
      * \return The last valid DirItemInfo parsed which is not a Directory
      */
-    const DirItemInfo *lastValidFileInfo() const
+    const DirItemInfo* lastValidFileInfo() const
     {
         return m_lastValidFileInfo;
     }
@@ -136,7 +135,7 @@ public:
      * It can be used to show a dialog to the user asking for user/password
      * instead of showing a message saying that url does not exist
      */
-    bool        lastUrlNeedsAuthentication() const;
+    bool lastUrlNeedsAuthentication() const;
 
 private:
     /*!
@@ -148,7 +147,7 @@ private:
      *
      * \param item
      */
-    void        storeValidFileInfo(DirItemInfo *item);
+    void storeValidFileInfo(DirItemInfo* item);
 
     /*!
      * \brief validateCurrentUrl() it attempts to validate the current URL being parsed
@@ -161,32 +160,31 @@ private:
      *
      * \return new Item validated (authenticated when remote authentication is required), otherwise NULL
      */
-    DirItemInfo *validateCurrentUrl(Location *location, const NetAuthenticationData &);
+    DirItemInfo* validateCurrentUrl(Location* location, const NetAuthenticationData&);
 
     /*!
      * \brief addLocation() just appends the location in the list \ref m_locations and connect signals
      * \param location
      */
-    void        addLocation(Location *location);
+    void addLocation(Location* location);
 
 signals:
-    void        locationChanged(const Location *old, const Location *current);
+    void locationChanged(const Location* old, const Location* current);
 
 private slots:
-    void        onUrlNeedsAuthentication(QString, QString);
+    void onUrlNeedsAuthentication(QString, QString);
 
 private:
-    Location           *m_curLoc;
-    QList<Location *>    m_locations;
-    QString             m_tmpPath;
-    DirItemInfo        *m_lastValidFileInfo;
-    NetAuthenticationDataList *m_authDataStore;
-    bool                m_lastUrlNeedsAuthentication;
+    Location* m_curLoc;
+    QList<Location*> m_locations;
+    QString m_tmpPath;
+    DirItemInfo* m_lastValidFileInfo;
+    NetAuthenticationDataList* m_authDataStore;
+    bool m_lastUrlNeedsAuthentication;
 
 #if defined(REGRESSION_TEST_FOLDERLISTMODEL)
     friend class TestDirModel;
 #endif
-
 };
 
 #endif // LOCATIONSFACTORY_H

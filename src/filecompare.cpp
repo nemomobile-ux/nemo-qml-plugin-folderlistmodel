@@ -36,13 +36,11 @@
 
 #include "filecompare.h"
 #include "diriteminfo.h"
-#include <QString>
 #include <QDateTime>
 #include <QDebug>
+#include <QString>
 
-
-
-bool fileCompareExists(const DirItemInfo &a, const DirItemInfo &b)
+bool fileCompareExists(const DirItemInfo& a, const DirItemInfo& b)
 {
     if (a.isDir() && !b.isDir())
         return true;
@@ -52,13 +50,12 @@ bool fileCompareExists(const DirItemInfo &a, const DirItemInfo &b)
 
     bool ret = QString::localeAwareCompare(a.absoluteFilePath(), b.absoluteFilePath()) < 0;
 #if DEBUG_MESSAGES
-    qDebug() <<  Q_FUNC_INFO << ret << a.absoluteFilePath() << b.absoluteFilePath();
+    qDebug() << Q_FUNC_INFO << ret << a.absoluteFilePath() << b.absoluteFilePath();
 #endif
     return ret;
 }
 
-
-bool fileCompareAscending(const DirItemInfo &a, const DirItemInfo &b)
+bool fileCompareAscending(const DirItemInfo& a, const DirItemInfo& b)
 {
     if (a.isDir() && !b.isDir())
         return true;
@@ -69,8 +66,7 @@ bool fileCompareAscending(const DirItemInfo &a, const DirItemInfo &b)
     return QString::localeAwareCompare(a.fileName(), b.fileName()) < 0;
 }
 
-
-bool fileCompareDescending(const DirItemInfo &a, const DirItemInfo &b)
+bool fileCompareDescending(const DirItemInfo& a, const DirItemInfo& b)
 {
     if (a.isDir() && !b.isDir())
         return true;
@@ -81,8 +77,7 @@ bool fileCompareDescending(const DirItemInfo &a, const DirItemInfo &b)
     return QString::localeAwareCompare(a.fileName(), b.fileName()) > 0;
 }
 
-
-bool dateCompareDescending(const DirItemInfo &a, const DirItemInfo &b)
+bool dateCompareDescending(const DirItemInfo& a, const DirItemInfo& b)
 {
     if (a.isDir() && !b.isDir())
         return true;
@@ -93,8 +88,7 @@ bool dateCompareDescending(const DirItemInfo &a, const DirItemInfo &b)
     return a.lastModified() > b.lastModified();
 }
 
-
-bool dateCompareAscending(const DirItemInfo &a, const DirItemInfo &b)
+bool dateCompareAscending(const DirItemInfo& a, const DirItemInfo& b)
 {
     if (a.isDir() && !b.isDir())
         return true;
@@ -105,7 +99,7 @@ bool dateCompareAscending(const DirItemInfo &a, const DirItemInfo &b)
     return a.lastModified() < b.lastModified();
 }
 
-bool sizeCompareDescending(const DirItemInfo &a, const DirItemInfo &b)
+bool sizeCompareDescending(const DirItemInfo& a, const DirItemInfo& b)
 {
     if (a.isDir() && !b.isDir())
         return true;
@@ -116,8 +110,7 @@ bool sizeCompareDescending(const DirItemInfo &a, const DirItemInfo &b)
     return a.size() > b.size();
 }
 
-
-bool sizeCompareAscending(const DirItemInfo &a, const DirItemInfo &b)
+bool sizeCompareAscending(const DirItemInfo& a, const DirItemInfo& b)
 {
     if (a.isDir() && !b.isDir())
         return true;

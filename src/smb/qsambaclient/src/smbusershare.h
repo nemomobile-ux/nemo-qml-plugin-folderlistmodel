@@ -22,9 +22,8 @@
 #ifndef SMBUSERSHARE_H
 #define SMBUSERSHARE_H
 
-
-#include <QString>
 #include <QObject>
+#include <QString>
 
 /*!
  * \brief The SmbUserShare class  provides simple mechanisms to create/remove Samba shares on the localhost
@@ -63,10 +62,8 @@
  * \endcode
  */
 
-class SmbUserShare : public QObject
-{
+class SmbUserShare : public QObject {
 public:
-
     /*!
      * \brief The Access enum
      *
@@ -78,45 +75,36 @@ public:
      *
      *  \TODO  create some deny mechanism
      */
-    enum Access
-    {
-        None,         //!<  Error, perhaps the share does not exist
+    enum Access {
+        None, //!<  Error, perhaps the share does not exist
         Readonly,
         ReadWrite
         //TODO allow deny users
     };
 
-
     /*!
      * \brief The UserShareFile struct keeps information from usershare config files
      */
-    struct UserShareFile
-    {
+    struct UserShareFile {
         QString path;
-        QChar   everyoneFlag;
-        QChar   guest_ok;
+        QChar everyoneFlag;
+        QChar guest_ok;
         QString name;
-        bool    isGuestAllowed() const  { return guest_ok == QChar('y'); }
-        Access  getAccess() const
+        bool isGuestAllowed() const { return guest_ok == QChar('y'); }
+        Access getAccess() const
         {
-             Access ret = None;
-             if (everyoneFlag == QChar('f'))
-             {
-                 ret = ReadWrite;
-             }
-             else
-             if (everyoneFlag == QChar('r'))
-             {
-                 ret = Readonly;
-             }
-             return ret;
+            Access ret = None;
+            if (everyoneFlag == QChar('f')) {
+                ret = ReadWrite;
+            } else if (everyoneFlag == QChar('r')) {
+                ret = Readonly;
+            }
+            return ret;
         }
-        bool exists()  const;
+        bool exists() const;
     };
 
-
-
-    explicit SmbUserShare(QObject *parent = 0);
+    explicit SmbUserShare(QObject* parent = 0);
     ~SmbUserShare();
 
     /*!
@@ -126,7 +114,7 @@ public:
      *
      * \return true if the executable "net" exists in the PATH
      */
-    Q_INVOKABLE static bool      canCreateShares();
+    Q_INVOKABLE static bool canCreateShares();
 
     /*!
      * \brief SmbUserShare::createShareForFolder() attempts to create a user share using "net" command
@@ -136,47 +124,45 @@ public:
      * \param name         [optional] defaults to \ref proposedName()
      * \return true when the "net" returns zero
      */
-    Q_INVOKABLE static bool      createShareForFolder(const QString& fulldirpath,   Access access = Readonly, bool allowGuests = true, const QString& name = QLatin1String(0));
+    Q_INVOKABLE static bool createShareForFolder(const QString& fulldirpath, Access access = Readonly, bool allowGuests = true, const QString& name = QLatin1String(0));
 
     /*!
      * \brief SmbUserShare::removeShare() attempts to remove a share related to
      * \param name_OR_fulldirpath  it can be a share name or a dirpathname which has a share in it
      * \return
      */
-    Q_INVOKABLE static bool      removeShare(const QString& name_OR_fulldirpath);
+    Q_INVOKABLE static bool removeShare(const QString& name_OR_fulldirpath);
 
     /*!
      * \brief QSmbShareCreation::proposedName() returns a suitable share name for a such directory
      * \param fulldirpath full path of the directory where a share is being to created/removed
      * \return name with no spaces
      */
-    Q_INVOKABLE static QString   proposedName(const QString& fulldirpath);
+    Q_INVOKABLE static QString proposedName(const QString& fulldirpath);
 
     /*!
      * \brief QSmbShareCreation::getAccess() returns the main Access of a share, \ref None when it does not exist
      */
-    Q_INVOKABLE static Access    getEveryoneAccess(const QString& name_OR_fulldirpath);
+    Q_INVOKABLE static Access getEveryoneAccess(const QString& name_OR_fulldirpath);
 
     /*!
      * \brief QSmbShareCreation::isGuestAllowed()
      * \return  true if guest can browse the share
      */
-    Q_INVOKABLE static bool      isGuestAllowed(const QString& name_OR_fulldirpath);
+    Q_INVOKABLE static bool isGuestAllowed(const QString& name_OR_fulldirpath);
 
-    static   UserShareFile       search(const QString& name_OR_fulldirpath);
-    static   UserShareFile       readConfigFile(const QString& pathname);
+    static UserShareFile search(const QString& name_OR_fulldirpath);
+    static UserShareFile readConfigFile(const QString& pathname);
 
 signals:
     static QString error();
 
-
 private:
-    static   QString             m_error;
+    static QString m_error;
 
 #if defined(REGRESSION_TEST_QSAMBACLIENT)
-    friend  class TestQSambaSuite;
+    friend class TestQSambaSuite;
 #endif
 };
-
 
 #endif // SMBUSERSHARE_H

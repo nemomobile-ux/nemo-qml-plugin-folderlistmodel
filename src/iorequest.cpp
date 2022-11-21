@@ -30,25 +30,26 @@
  */
 
 #include "iorequest.h"
-#include "qtrashutilinfo.h"
 #include "diriteminfo.h"
+#include "qtrashutilinfo.h"
 #include "trashiteminfo.h"
 
-#include <QDirIterator>
 #include <QDebug>
+#include <QDirIterator>
 
 #ifdef DEBUG_MESSAGES
 #include <QDateTime>
 #include <QThread>
 #endif
 
-IORequest::IORequest() : QObject(), m_type(DirList)
+IORequest::IORequest()
+    : QObject()
+    , m_type(DirList)
 {
 }
 
 IORequest::~IORequest()
 {
-
 }
 
 IORequest::RequestType IORequest::type() const
@@ -57,9 +58,9 @@ IORequest::RequestType IORequest::type() const
 }
 
 //----------------------------------------------------------------------------------
-IORequestLoader::IORequestLoader(const QString &pathName,
-                                 QDir::Filters filter,
-                                 bool isRecursive)
+IORequestLoader::IORequestLoader(const QString& pathName,
+    QDir::Filters filter,
+    bool isRecursive)
     : IORequest()
     , mLoaderType(NormalLoader)
     , mPathName(pathName)
@@ -68,10 +69,10 @@ IORequestLoader::IORequestLoader(const QString &pathName,
 {
 }
 
-IORequestLoader::IORequestLoader(const QString &trashRootDir,
-                                 const QString &pathName,
-                                 QDir::Filters filter,
-                                 bool isRecursive)
+IORequestLoader::IORequestLoader(const QString& trashRootDir,
+    const QString& pathName,
+    QDir::Filters filter,
+    bool isRecursive)
     : IORequest()
     , mLoaderType(TrashLoader)
     , mPathName(pathName)
@@ -79,32 +80,30 @@ IORequestLoader::IORequestLoader(const QString &trashRootDir,
     , mIsRecursive(isRecursive)
     , mTtrashRootDir(trashRootDir)
 {
-
 }
 
 IORequestLoader::~IORequestLoader()
 {
-
 }
 
-DirItemInfoList  IORequestLoader::getContents()
+DirItemInfoList IORequestLoader::getContents()
 {
     DirItemInfoList list;
     switch (mLoaderType) {
-    case  NormalLoader:
+    case NormalLoader:
         list = getNormalContent();
         break;
-    case  TrashLoader:
+    case TrashLoader:
         list = getTrashContent();
         break;
-    case  NetworkLoader:
+    case NetworkLoader:
         list = getNetworkContent();
         break;
     }
     return list;
 }
 
-DirItemInfoList  IORequestLoader::getNormalContent()
+DirItemInfoList IORequestLoader::getNormalContent()
 {
 #if DEBUG_EXT_FS_WATCHER
     qDebug() << "[exfsWatcher]" << QDateTime::currentDateTime().toString("hh:mm:ss.zzz")
@@ -115,10 +114,10 @@ DirItemInfoList  IORequestLoader::getNormalContent()
     return directoryContents;
 }
 
-DirItemInfoList IORequestLoader::add(const QString &pathName,
-                                     QDir::Filters filter,
-                                     bool isRecursive,
-                                     DirItemInfoList directoryContents)
+DirItemInfoList IORequestLoader::add(const QString& pathName,
+    QDir::Filters filter,
+    bool isRecursive,
+    DirItemInfoList directoryContents)
 {
     QDir tmpDir = QDir(pathName, QString(), QDir::NoSort, filter);
     QDirIterator it(tmpDir);
@@ -140,7 +139,7 @@ DirItemInfoList IORequestLoader::add(const QString &pathName,
     return directoryContents;
 }
 
-DirItemInfoList  IORequestLoader::getTrashContent()
+DirItemInfoList IORequestLoader::getTrashContent()
 {
     DirItemInfoList directoryContents;
     QTrashUtilInfo trashInfo;
@@ -150,18 +149,17 @@ DirItemInfoList  IORequestLoader::getTrashContent()
     while (it.hasNext()) {
         it.next();
         trashInfo.setInfo(mTtrashRootDir, it.fileInfo().absoluteFilePath());
-        if (!isTopLevel || (isTopLevel && trashInfo.existsInfoFile() && trashInfo.existsFile()) ) {
+        if (!isTopLevel || (isTopLevel && trashInfo.existsInfoFile() && trashInfo.existsFile())) {
             //TODO read the trashinfo file and set it into  a display field
             //     the display field can be a string the usally points to absoluteFilePath()
             //     it would be used only in the DirModel::data()
             TrashItemInfo item(QTrashUtilInfo::filesTrashDir(mTtrashRootDir),
-                               it.fileInfo().absoluteFilePath());
+                it.fileInfo().absoluteFilePath());
             directoryContents.append(item);
         }
     }
     return directoryContents;
 }
-
 
 DirItemInfoList IORequestLoader::getNetworkContent()
 {
@@ -169,29 +167,23 @@ DirItemInfoList IORequestLoader::getNetworkContent()
     return emptyContent;
 }
 
-
-
 //-----------------------------------------------------------------------------------------------
-DirListWorker::DirListWorker(const QString &pathName, QDir::Filters filter, const bool isRecursive)
+DirListWorker::DirListWorker(const QString& pathName, QDir::Filters filter, const bool isRecursive)
     : IORequestLoader(pathName, filter, isRecursive)
 {
-
 }
 
-
-DirListWorker::DirListWorker(const QString &trashRootDir, const QString &pathName,
-                             QDir::Filters filter, const bool isRecursive)
+DirListWorker::DirListWorker(const QString& trashRootDir, const QString& pathName,
+    QDir::Filters filter, const bool isRecursive)
     : IORequestLoader(trashRootDir, pathName, filter, isRecursive)
 {
-
 }
 
 DirListWorker::~DirListWorker()
 {
-
 }
 
-void DirListWorker::run(bool &killed)
+void DirListWorker::run(bool& killed)
 {
 #if DEBUG_MESSAGES
     qDebug() << Q_FUNC_INFO << "Running on: " << QThread::currentThreadId();
@@ -205,12 +197,9 @@ void DirListWorker::run(bool &killed)
     emit workerFinished();
 }
 
-
-
-
 //-------------------------------------------------------------------------------------
-TrashListWorker::TrashListWorker(const QString &trashRoot, const QString &path,
-                                 QDir::Filters filter)
+TrashListWorker::TrashListWorker(const QString& trashRoot, const QString& path,
+    QDir::Filters filter)
     : DirListWorker(trashRoot, path, filter, false)
 {
     mLoaderType = TrashLoader;
@@ -218,52 +207,48 @@ TrashListWorker::TrashListWorker(const QString &trashRoot, const QString &path,
 
 TrashListWorker::~TrashListWorker()
 {
-
 }
 
 //---------------------------------------------------------------------------------------------------------
-ExternalFileSystemChangesWorker::ExternalFileSystemChangesWorker(const DirItemInfoList &content,
-                                                                 const QString &pathName,
-                                                                 QDir::Filters filter,
-                                                                 const bool isRecursive)
+ExternalFileSystemChangesWorker::ExternalFileSystemChangesWorker(const DirItemInfoList& content,
+    const QString& pathName,
+    QDir::Filters filter,
+    const bool isRecursive)
     : IORequestLoader(pathName, filter, isRecursive)
 
 {
-    m_type        = DirListExternalFSChanges;
+    m_type = DirListExternalFSChanges;
     int counter = content.count();
     while (counter--) {
-        m_curContent.insert( content.at(counter).absoluteFilePath(), content.at(counter) );
+        m_curContent.insert(content.at(counter).absoluteFilePath(), content.at(counter));
     }
 }
 
-
 ExternalFileSystemChangesWorker::~ExternalFileSystemChangesWorker()
 {
-
 }
 
-int ExternalFileSystemChangesWorker::compareItems(const DirItemInfoList &contentNew)
+int ExternalFileSystemChangesWorker::compareItems(const DirItemInfoList& contentNew)
 {
-    int   addedCounter = 0;
-    int   removedCounter = 0;
+    int addedCounter = 0;
+    int removedCounter = 0;
 #if DEBUG_EXT_FS_WATCHER
     qDebug() << "[exfsWatcher]" << QDateTime::currentDateTime().toString("hh:mm:ss.zzz")
              << Q_FUNC_INFO
-             << "m_curContent.count():"      << m_curContent.count()
+             << "m_curContent.count():" << m_curContent.count()
              << "contentNew.count():" << contentNew.count();
 #endif
     int counter = contentNew.count();
     if (counter > 0) {
         int tmpCounter = counter;
         while (tmpCounter--) {
-            const DirItemInfo &originalItem = contentNew.at(tmpCounter);
-            const DirItemInfo  existItem    = m_curContent.value(originalItem.absoluteFilePath());
-            if ( existItem.exists() ) {
+            const DirItemInfo& originalItem = contentNew.at(tmpCounter);
+            const DirItemInfo existItem = m_curContent.value(originalItem.absoluteFilePath());
+            if (existItem.exists()) {
                 //it may have changed
-                if (   originalItem.size()         != existItem.size()
-                        || originalItem.lastModified() != existItem.lastModified()
-                        || originalItem.permissions()  != existItem.permissions()
-                   ) {
+                if (originalItem.size() != existItem.size()
+                    || originalItem.lastModified() != existItem.lastModified()
+                    || originalItem.permissions() != existItem.permissions()) {
                     emit changed(originalItem);
                 }
                 //remove this item
@@ -274,22 +259,22 @@ int ExternalFileSystemChangesWorker::compareItems(const DirItemInfoList &content
             }
         }
 
-        QHash<QString, DirItemInfo>::iterator  i = m_curContent.begin();
-        for ( ;  i != m_curContent.end();  ++removedCounter, ++i ) {
+        QHash<QString, DirItemInfo>::iterator i = m_curContent.begin();
+        for (; i != m_curContent.end(); ++removedCounter, ++i) {
             emit removed(i.value());
         }
     }
 #if DEBUG_EXT_FS_WATCHER
     qDebug() << "[exfsWatcher]" << QDateTime::currentDateTime().toString("hh:mm:ss.zzz")
              << Q_FUNC_INFO
-             << "addedCounter:"   << addedCounter
+             << "addedCounter:" << addedCounter
              << "removedCounter:" << removedCounter;
 #endif
 
     return counter;
 }
 
-void ExternalFileSystemChangesWorker::run(bool &killed)
+void ExternalFileSystemChangesWorker::run(bool& killed)
 {
     mKilled = &killed;
     DirItemInfoList directoryContents = getContents();
@@ -297,24 +282,22 @@ void ExternalFileSystemChangesWorker::run(bool &killed)
     emit finished(remainingitemsCounter);
 }
 
-
 //---------------------------------------------------------------------
 ExternalFileSystemTrashChangesWorker::ExternalFileSystemTrashChangesWorker(
-    const QStringList &pathNames,
-    const DirItemInfoList &list,
+    const QStringList& pathNames,
+    const DirItemInfoList& list,
     QDir::Filters filter)
-    :  ExternalFileSystemChangesWorker(list, pathNames.at(0), filter, false)
-    ,  m_pathList(pathNames)
+    : ExternalFileSystemChangesWorker(list, pathNames.at(0), filter, false)
+    , m_pathList(pathNames)
 {
     mLoaderType = TrashLoader;
 }
 
 ExternalFileSystemTrashChangesWorker::~ExternalFileSystemTrashChangesWorker()
 {
-
 }
 
-void ExternalFileSystemTrashChangesWorker::run(bool &killed)
+void ExternalFileSystemTrashChangesWorker::run(bool& killed)
 {
     mKilled = &killed;
     DirItemInfoList directoryContents;

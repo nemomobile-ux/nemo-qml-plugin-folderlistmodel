@@ -25,14 +25,13 @@
 #include <QStringList>
 class QUrl;
 
-class LocationUrl
-{
+class LocationUrl {
 public:
-    static const   QString UrlIndicator;
-    static const   QString DiskRootURL;
-    static const   QString TrashRootURL;
-    static const   QString SmbURL;
-    static const   QString CifsURL;
+    static const QString UrlIndicator;
+    static const QString DiskRootURL;
+    static const QString TrashRootURL;
+    static const QString SmbURL;
+    static const QString CifsURL;
 #if 0
     static const   QString FishURL;
 #endif
@@ -43,11 +42,12 @@ public:
      *
      * \return URLs list
      */
-    static const QStringList  &supportedURLs();
-    static bool                isSupportedUrl(const QUrl &url);
+    static const QStringList& supportedURLs();
+    static bool isSupportedUrl(const QUrl& url);
+
 private:
     LocationUrl();
-    static   const QStringList   m_supportedURLs;
+    static const QStringList m_supportedURLs;
 };
 
 #endif // LOCATIONURL_H

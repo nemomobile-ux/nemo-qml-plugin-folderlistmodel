@@ -21,11 +21,11 @@
 
 #include "locationitemdiriterator.h"
 
-LocationItemDirIterator::LocationItemDirIterator(const QString &path,
-                                                 const QStringList &nameFilters,
-                                                 QDir::Filters filters,
-                                                 QDirIterator::IteratorFlags flags,
-                                                 LocationItemDirIterator::LoadMode loadmode)
+LocationItemDirIterator::LocationItemDirIterator(const QString& path,
+    const QStringList& nameFilters,
+    QDir::Filters filters,
+    QDirIterator::IteratorFlags flags,
+    LocationItemDirIterator::LoadMode loadmode)
     : m_path(path)
     , m_nameFilters(nameFilters)
     , m_filters(filters)
@@ -35,11 +35,10 @@ LocationItemDirIterator::LocationItemDirIterator(const QString &path,
     Q_UNUSED(loadmode);
 }
 
-
-LocationItemDirIterator::LocationItemDirIterator(const QString &path,
-                                                 QDir::Filters filters,
-                                                 QDirIterator::IteratorFlags flags,
-                                                 LocationItemDirIterator::LoadMode loadmode)
+LocationItemDirIterator::LocationItemDirIterator(const QString& path,
+    QDir::Filters filters,
+    QDirIterator::IteratorFlags flags,
+    LocationItemDirIterator::LoadMode loadmode)
     : m_path(path)
     , m_filters(filters)
     , m_flags(flags)
@@ -47,9 +46,9 @@ LocationItemDirIterator::LocationItemDirIterator(const QString &path,
     Q_UNUSED(loadmode);
 }
 
-LocationItemDirIterator::LocationItemDirIterator(const QString &path,
-                                                 QDirIterator::IteratorFlags flags,
-                                                 LocationItemDirIterator::LoadMode loadmode)
+LocationItemDirIterator::LocationItemDirIterator(const QString& path,
+    QDirIterator::IteratorFlags flags,
+    LocationItemDirIterator::LoadMode loadmode)
     : m_path(path)
     , m_filters(QDir::NoFilter)
     , m_flags(flags)
@@ -59,9 +58,7 @@ LocationItemDirIterator::LocationItemDirIterator(const QString &path,
 
 LocationItemDirIterator::~LocationItemDirIterator()
 {
-
 }
-
 
 QDirIterator::IteratorFlags LocationItemDirIterator::flags() const
 {

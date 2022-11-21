@@ -32,9 +32,9 @@
 #include "iorequestworker.h"
 #include "iorequest.h"
 
-#include <QMutexLocker>
 #include <QDateTime>
 #include <QDebug>
+#include <QMutexLocker>
 
 /*!
   Lives on an IOWorkerThread.
@@ -48,7 +48,7 @@ IORequestWorker::IORequestWorker()
 {
 }
 
-void IORequestWorker::addRequest(IORequest *request)
+void IORequestWorker::addRequest(IORequest* request)
 {
 #if DEBUG_EXT_FS_WATCHER
     qDebug() << "[exfsWatcher]" << QDateTime::currentDateTime().toString("hh:mm:ss.zzz")
@@ -68,7 +68,8 @@ void IORequestWorker::addRequest(IORequest *request)
 
 void IORequestWorker::run()
 {
-    forever {
+    forever
+    {
         QMutexLocker lock(&mMutex);
 
         if (mTimeToQuit)
@@ -78,7 +79,7 @@ void IORequestWorker::run()
             mWaitCondition.wait(&mMutex);
 
         while (!mRequests.isEmpty()) {
-            IORequest *request = mRequests.takeFirst();
+            IORequest* request = mRequests.takeFirst();
 
             lock.unlock();
 
@@ -89,7 +90,6 @@ void IORequestWorker::run()
     }
 }
 
-
 void IORequestWorker::exit()
 {
 #if DEBUG_MESSAGES
@@ -99,7 +99,6 @@ void IORequestWorker::exit()
     mTimeToQuit = true;
     mWaitCondition.wakeOne();
 }
-
 
 void IORequestWorker::stopWorking()
 {

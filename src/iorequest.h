@@ -34,11 +34,10 @@
 
 #include "diriteminfo.h"
 
-#include <QHash>
 #include <QDir>
+#include <QHash>
 
-class IORequest : public QObject
-{
+class IORequest : public QObject {
     Q_OBJECT
 public:
     explicit IORequest();
@@ -50,21 +49,18 @@ public:
         DirListExternalFSChanges,
         SambaList
     };
-    virtual void run(bool &killed) = 0;
-    RequestType  type() const;
+    virtual void run(bool& killed) = 0;
+    RequestType type() const;
 
 private:
     // hide this because IORequest should *NOT* be parented directly
     using QObject::setParent;
 
 protected:
-    RequestType  m_type;
+    RequestType m_type;
 };
 
-
-
-class IORequestLoader : public IORequest
-{
+class IORequestLoader : public IORequest {
     Q_OBJECT
 public:
     enum LoaderType {
@@ -73,107 +69,92 @@ public:
         NetworkLoader
     };
 
-    IORequestLoader( const QString &pathName,
-                     QDir::Filters filter,
-                     bool isRecursive
-                   );
-    IORequestLoader( const QString &trashRootDir,
-                     const QString &pathName,
-                     QDir::Filters filter,
-                     bool isRecursive
-                   );
+    IORequestLoader(const QString& pathName,
+        QDir::Filters filter,
+        bool isRecursive);
+    IORequestLoader(const QString& trashRootDir,
+        const QString& pathName,
+        QDir::Filters filter,
+        bool isRecursive);
     virtual ~IORequestLoader();
-    DirItemInfoList     getContents();
+    DirItemInfoList getContents();
 
 signals:
-    void itemsAdded(const DirItemInfoList &files);
+    void itemsAdded(const DirItemInfoList& files);
 
 private:
     DirItemInfoList getNormalContent();
     DirItemInfoList getTrashContent();
     virtual DirItemInfoList getNetworkContent();
-    DirItemInfoList add(const QString &pathName, QDir::Filters filter,
-                        bool isRecursive, DirItemInfoList directoryContents);
+    DirItemInfoList add(const QString& pathName, QDir::Filters filter,
+        bool isRecursive, DirItemInfoList directoryContents);
+
 protected:
-    LoaderType    mLoaderType;
-    QString       mPathName;
+    LoaderType mLoaderType;
+    QString mPathName;
     QDir::Filters mFilter;
-    bool          mIsRecursive;
-    QString       mTtrashRootDir;
-    bool          *mKilled;
+    bool mIsRecursive;
+    QString mTtrashRootDir;
+    bool* mKilled;
 };
 
-
-
-
-class DirListWorker : public IORequestLoader
-{
+class DirListWorker : public IORequestLoader {
     Q_OBJECT
 public:
-    explicit DirListWorker(const QString &pathName, QDir::Filters filter, const bool isRecursive);
-    explicit DirListWorker(const QString &trashRootDir, const QString &pathName, QDir::Filters filter,
-                           const bool isRecursive);
+    explicit DirListWorker(const QString& pathName, QDir::Filters filter, const bool isRecursive);
+    explicit DirListWorker(const QString& trashRootDir, const QString& pathName, QDir::Filters filter,
+        const bool isRecursive);
     virtual ~DirListWorker();
-    void run(bool &killed);
+    void run(bool& killed);
+
 protected:
 signals:
     void workerFinished();
-
 };
 
-
-
-
-class TrashListWorker  : public DirListWorker
-{
+class TrashListWorker : public DirListWorker {
     Q_OBJECT
 public:
-    explicit TrashListWorker(const QString &trashRoot, const QString &path, QDir::Filters filter);
+    explicit TrashListWorker(const QString& trashRoot, const QString& path, QDir::Filters filter);
     virtual ~TrashListWorker();
 };
 
-
-
-class  ExternalFileSystemChangesWorker : public IORequestLoader
-{
+class ExternalFileSystemChangesWorker : public IORequestLoader {
     Q_OBJECT
 public:
-    explicit ExternalFileSystemChangesWorker(const DirItemInfoList &content,
-                                             const QString &pathName,
-                                             QDir::Filters filter,
-                                             const bool isRecursive);
+    explicit ExternalFileSystemChangesWorker(const DirItemInfoList& content,
+        const QString& pathName,
+        QDir::Filters filter,
+        const bool isRecursive);
     virtual ~ExternalFileSystemChangesWorker();
-    void     run(bool &killed);
+    void run(bool& killed);
 
 protected:
-    int  compareItems(const DirItemInfoList &contentNew);
+    int compareItems(const DirItemInfoList& contentNew);
 
 signals:
-    void     removed(const DirItemInfo &);
-    void     changed(const DirItemInfo &);
-    void     added(const   DirItemInfo & );
-    void     finished(int);
+    void removed(const DirItemInfo&);
+    void changed(const DirItemInfo&);
+    void added(const DirItemInfo&);
+    void finished(int);
+
 private:
     QHash<QString, DirItemInfo>
-    m_curContent;   //!< using hash because the vector can be in any order
+        m_curContent; //!< using hash because the vector can be in any order
 };
 
-
-
-class ExternalFileSystemTrashChangesWorker : public ExternalFileSystemChangesWorker
-{
+class ExternalFileSystemTrashChangesWorker : public ExternalFileSystemChangesWorker {
     Q_OBJECT
 
 public:
-    ExternalFileSystemTrashChangesWorker(const QStringList &pathNames,
-                                         const DirItemInfoList &list,
-                                         QDir::Filters filter);
+    ExternalFileSystemTrashChangesWorker(const QStringList& pathNames,
+        const DirItemInfoList& list,
+        QDir::Filters filter);
     virtual ~ExternalFileSystemTrashChangesWorker();
-    void run(bool &killed);
+    void run(bool& killed);
+
 private:
-    QStringList    m_pathList;
+    QStringList m_pathList;
 };
-
-
 
 #endif // IOREQUEST_H

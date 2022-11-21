@@ -24,25 +24,23 @@
 
 #include <QUrl>
 
-SmbObject::SmbObject(const QString &urlPath, Const_SmbUtil_Ptr smb)
-  : CleanUrl(urlPath), m_smb(smb), m_smbOwnInstance(0)
+SmbObject::SmbObject(const QString& urlPath, Const_SmbUtil_Ptr smb)
+    : CleanUrl(urlPath)
+    , m_smb(smb)
+    , m_smbOwnInstance(0)
 {
-    if (m_smb == 0)
-    {
+    if (m_smb == 0) {
         m_smb = m_smbOwnInstance = new SmbUtil(cleanUrl());
-    }    
+    }
 }
-
 
 SmbObject::~SmbObject()
 {
-    if (m_smbOwnInstance != 0)
-    {
+    if (m_smbOwnInstance != 0) {
         delete m_smbOwnInstance;
         m_smbOwnInstance = 0;
     }
 }
-
 
 SmbUtil_Ptr SmbObject::smbObj() const
 {

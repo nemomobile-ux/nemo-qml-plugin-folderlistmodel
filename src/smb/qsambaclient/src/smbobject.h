@@ -27,19 +27,20 @@
 #include <QString>
 
 class SmbUtil;
-typedef SmbUtil const * Const_SmbUtil_Ptr;
-typedef SmbUtil       * SmbUtil_Ptr;
+typedef SmbUtil const* Const_SmbUtil_Ptr;
+typedef SmbUtil* SmbUtil_Ptr;
 
-class SmbObject : public CleanUrl
-{
+class SmbObject : public CleanUrl {
 protected:
-    SmbObject(const QString &urlPath, Const_SmbUtil_Ptr smb = 0);
-    SmbUtil_Ptr     smbObj() const;
+    SmbObject(const QString& urlPath, Const_SmbUtil_Ptr smb = 0);
+    SmbUtil_Ptr smbObj() const;
+
 public:
     virtual ~SmbObject();
+
 protected:
-    Const_SmbUtil_Ptr   m_smb;
-    SmbUtil_Ptr         m_smbOwnInstance; //!<  not zero only if smb == 0
+    Const_SmbUtil_Ptr m_smb;
+    SmbUtil_Ptr m_smbOwnInstance; //!<  not zero only if smb == 0
 };
 
 #endif // SMBOBJECT_H

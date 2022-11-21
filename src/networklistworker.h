@@ -34,22 +34,22 @@ class DirItemInfo;
  *
  *  The LocationItemDirIterator::load() must bring the list of items.
  */
-class NetworkListWorker : public DirListWorker
-{
+class NetworkListWorker : public DirListWorker {
     Q_OBJECT
 public:
-    NetworkListWorker(LocationItemDirIterator *dirIterator,
-                      DirItemInfo              *mainItemInfo,
-                      const DirItemInfo        *parentItemInfo = 0);
+    NetworkListWorker(LocationItemDirIterator* dirIterator,
+        DirItemInfo* mainItemInfo,
+        const DirItemInfo* parentItemInfo = 0);
     ~NetworkListWorker();
+
 protected:
     virtual DirItemInfoList getNetworkContent();
-    void                    setSmbItemAttributes();
+    void setSmbItemAttributes();
+
 protected:
-    LocationItemDirIterator      *m_dirIterator;
-    DirItemInfo                  *m_mainItemInfo;   //takes ownership from mainItemInfo
-    DirItemInfo
-    *m_parentItemInfo; //create its own instance by doing a copy from parentItemInfo
+    LocationItemDirIterator* m_dirIterator;
+    DirItemInfo* m_mainItemInfo; //takes ownership from mainItemInfo
+    DirItemInfo* m_parentItemInfo; //create its own instance by doing a copy from parentItemInfo
 };
 
 #endif // NETWORKLISTWORKER_H

@@ -35,22 +35,21 @@
 #include <QtGlobal>
 
 #include <QQmlComponent>
-#include <QQmlEngine>
 #include <QQmlContext>
+#include <QQmlEngine>
 #include <QQmlExtensionPlugin>
 
 #include "dirmodel.h"
 #include "dirselection.h"
 #include "smbusershare.h"
 
-class Q_DECL_EXPORT NemoFolderListModelPlugin  : public QQmlExtensionPlugin
-{
+class Q_DECL_EXPORT NemoFolderListModelPlugin : public QQmlExtensionPlugin {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID "org.nemomobile.folderlistmodel")
 
 public:
-    void initializeEngine(QQmlEngine *engine, const char *uri);
-    void registerTypes(const char *uri);
+    void initializeEngine(QQmlEngine* engine, const char* uri);
+    void registerTypes(const char* uri);
 };
 
 #endif // NEMO_QML_PLUGINS_FOLDERLISTMODEL

@@ -29,23 +29,22 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
  */
 
-#include <QVector>
 #include <QFileInfo>
+#include <QVector>
 
 #include "plugin.h"
 
-void NemoFolderListModelPlugin::initializeEngine(QQmlEngine *engine, const char *uri)
+void NemoFolderListModelPlugin::initializeEngine(QQmlEngine* engine, const char* uri)
 {
     Q_UNUSED(engine)
     Q_ASSERT(uri == QLatin1String("org.nemomobile.folderlistmodel"));
-    qRegisterMetaType<QVector<QFileInfo> >();
+    qRegisterMetaType<QVector<QFileInfo>>();
 }
 
-void NemoFolderListModelPlugin::registerTypes(const char *uri)
+void NemoFolderListModelPlugin::registerTypes(const char* uri)
 {
     Q_ASSERT(uri == QLatin1String("org.nemomobile.folderlistmodel"));
     qmlRegisterType<DirModel>(uri, 2, 0, "FolderListModel");
     qmlRegisterType<DirSelection>(uri, 2, 0, "FolderListSelection");
     qmlRegisterType<SmbUserShare>(uri, 2, 0, "FolderListSmbUserShare");
 }
-

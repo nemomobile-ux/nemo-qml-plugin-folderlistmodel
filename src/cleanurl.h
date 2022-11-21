@@ -29,10 +29,9 @@
  *
  *  Just returns a URL without user/password if exists
  */
-class CleanUrl
-{
+class CleanUrl {
 public:
-    CleanUrl(const QString &urlPath);
+    CleanUrl(const QString& urlPath);
     ~CleanUrl();
 
     bool hasAuthenticationData() const;
@@ -41,9 +40,9 @@ public:
     QString password() const;
 
 private:
-    QString      m_url;   //!<  keeps the url without user/password
-    QString     *m_user;
-    QString     *m_password;
+    QString m_url; //!<  keeps the url without user/password
+    QString* m_user;
+    QString* m_password;
 };
 
 #endif // CLEANURL_H

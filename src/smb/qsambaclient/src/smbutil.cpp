@@ -22,44 +22,42 @@
 #include "smbutil.h"
 #include "locationurl.h"
 #include "netutil.h"
+#include <errno.h>
 #include <sys/stat.h>
 #include <sys/statfs.h>
-#include <errno.h>
 
-#include <QUrl>
 #include <QDebug>
 #include <QRegExp>
+#include <QUrl>
 
 // set debug level at compilation time
 #ifndef SMB_DEBUG_LEVEL
 #define SMB_DEBUG_LEVEL 0
 #endif
 
-
 #if defined(SHOW_MESSAGES)
-#  define DBG(more_items) qDebug() << Q_FUNC_INFO  more_items
-#  define DBG_STAT(ret) qDebug() << Q_FUNC_INFO \
-                                 << "return:" << ret \
-                                 << "mode:"   << st->st_mode \
-                                 << "mtime:"  << st->st_mtime \
-                                 << "size:"   << st->st_size
+#define DBG(more_items) qDebug() << Q_FUNC_INFO more_items
+#define DBG_STAT(ret) qDebug() << Q_FUNC_INFO              \
+                               << "return:" << ret         \
+                               << "mode:" << st->st_mode   \
+                               << "mtime:" << st->st_mtime \
+                               << "size:" << st->st_size
 #else
 #define DBG(none)
 #define DBG_STAT(ret)
 #endif
 
-#define SHOW_ERRNO(path)        if (errno != 0) \
-                                { \
-                                    qWarning() << Q_FUNC_INFO << "path:" << path << "errno:" << errno << strerror(errno); \
-                                }
+#define SHOW_ERRNO(path)                                                                      \
+    if (errno != 0) {                                                                         \
+        qWarning() << Q_FUNC_INFO << "path:" << path << "errno:" << errno << strerror(errno); \
+    }
 
-#define  URL_SLASHES_NUMBER_FOR_SHARES  3
+#define URL_SLASHES_NUMBER_FOR_SHARES 3
 
-namespace
-{
-   QByteArray   s_user("guest");
-   QByteArray   s_passwd;
-   QByteArray   s_workGroup("WORKGROUP");
+namespace {
+QByteArray s_user("guest");
+QByteArray s_passwd;
+QByteArray s_workGroup("WORKGROUP");
 }
 
 //===============================================================================================
@@ -70,9 +68,8 @@ namespace
  */
 SmbUtil::SmbUtil()
 {
-   init(::qgetenv("USER"), QLatin1String("passwd"), &SmbUtil::authenticateCallBack);
+    init(::qgetenv("USER"), QLatin1String("passwd"), &SmbUtil::authenticateCallBack);
 }
-
 
 //===============================================================================================
 /*!
@@ -88,7 +85,6 @@ SmbUtil::SmbUtil(const QString& authUser, const QString& authPassword)
     init(authUser, authPassword, &SmbUtil::authenticateCallBack);
 }
 
-
 //===============================================================================================
 /*!
  * \brief SmbUtil::SmbUtil() This constructor accepts another authentication function other than the default
@@ -97,12 +93,10 @@ SmbUtil::SmbUtil(const QString& authUser, const QString& authPassword)
  *
  * \param ptAuthenticateCallBack
  */
-SmbUtil::SmbUtil(Smb::AuthenticationFunction ptAuthenticateCallBack):
-         m_authCallBack(ptAuthenticateCallBack)
+SmbUtil::SmbUtil(Smb::AuthenticationFunction ptAuthenticateCallBack)
+    : m_authCallBack(ptAuthenticateCallBack)
 {
-
 }
-
 
 //===============================================================================================
 /*!
@@ -112,22 +106,19 @@ SmbUtil::SmbUtil(Smb::AuthenticationFunction ptAuthenticateCallBack):
  */
 SmbUtil::SmbUtil(const QUrl& smbUrl, Smb::AuthenticationFunction fn)
 {
-    m_authCallBack  = fn ? fn : &SmbUtil::authenticateCallBack;
-    if (!smbUrl.userName().isEmpty())
-    {
+    m_authCallBack = fn ? fn : &SmbUtil::authenticateCallBack;
+    if (!smbUrl.userName().isEmpty()) {
         init(smbUrl.userName(), smbUrl.password(), m_authCallBack);
     }
 }
-
 
 //===============================================================================================
 /*!
  * \brief SmbUtil::~SmbUtil() destructor
  */
 SmbUtil::~SmbUtil()
-{   
+{
 }
-
 
 //===============================================================================================
 /*!
@@ -141,14 +132,14 @@ SmbUtil::~SmbUtil()
  * \param passwd
  * \param passwdlen
  */
-void SmbUtil::authenticateCallBack( const char *server,
-                                    const char *share,
-                                    char *wrkgrp,
-                                    int wrkgrplen,
-                                    char *user,
-                                    int userlen,
-                                    char *passwd,
-                                    int passwdlen)
+void SmbUtil::authenticateCallBack(const char* server,
+    const char* share,
+    char* wrkgrp,
+    int wrkgrplen,
+    char* user,
+    int userlen,
+    char* passwd,
+    int passwdlen)
 {
     Q_UNUSED(server);
     Q_UNUSED(share);
@@ -162,25 +153,21 @@ void SmbUtil::authenticateCallBack( const char *server,
     Q_UNUSED(wrkgrplen);
 #endif
 
- // check some environment variables to help test authentication
+    // check some environment variables to help test authentication
 #if defined(REGRESSION_TEST_QSAMBACLIENT)
-    QByteArray  env = ::qgetenv("SMB_DEFAULT_USER");
-    if (env.size() > 0)
-    {
+    QByteArray env = ::qgetenv("SMB_DEFAULT_USER");
+    if (env.size() > 0) {
         s_user = env;
     }
     env = ::qgetenv("SMB_DEFAULT_PASSWORD");
-    if (env.size() > 0)
-    {
+    if (env.size() > 0) {
         s_passwd = env;
     }
 #endif
 
-    ::strncpy(user,   s_user.constData(),      --userlen);
-    ::strncpy(passwd, s_passwd.constData(),    --passwdlen);
+    ::strncpy(user, s_user.constData(), --userlen);
+    ::strncpy(passwd, s_passwd.constData(), --passwdlen);
 }
-
-
 
 //===============================================================================================
 /*!
@@ -189,14 +176,12 @@ void SmbUtil::authenticateCallBack( const char *server,
  * \param password
  * \param fn
  */
-void SmbUtil::init(const QString &user, const QString &password, Smb::AuthenticationFunction fn)
+void SmbUtil::init(const QString& user, const QString& password, Smb::AuthenticationFunction fn)
 {
-    s_user   = user.toLocal8Bit();
+    s_user = user.toLocal8Bit();
     s_passwd = password.toLocal8Bit();
     m_authCallBack = fn;
 }
-
-
 
 //===============================================================================================
 /*!
@@ -209,12 +194,10 @@ void SmbUtil::init(const QString &user, const QString &password, Smb::Authentica
 Smb::Context SmbUtil::createContext()
 {
     Smb::Context ctx = smbc_new_context();
-    if (ctx)
-    {
-        smbc_setDebug(ctx, SMB_DEBUG_LEVEL);                 
+    if (ctx) {
+        smbc_setDebug(ctx, SMB_DEBUG_LEVEL);
         smbc_setFunctionAuthData(ctx, m_authCallBack);
-        if (smbc_init_context(ctx) == NULL)
-        {
+        if (smbc_init_context(ctx) == NULL) {
             smbc_free_context(ctx, 1);
             ctx = 0;
         }
@@ -223,19 +206,17 @@ Smb::Context SmbUtil::createContext()
     return ctx;
 }
 
-
 //===============================================================================================
 /*!
  * \brief SmbUtil::deleteContext() Just deletes a context created by \ref createContext()
  * \param context
  */
 void SmbUtil::deleteContext(Smb::Context context)
-{   
+{
     smbc_getFunctionPurgeCachedServers(context)(context);
     smbc_free_context(context, 1);
     DBG();
 }
-
 
 //===============================================================================================
 /*!
@@ -247,27 +228,21 @@ void SmbUtil::deleteContext(Smb::Context context)
  * \return the FileHandler or NULL when it is not possible to open the file
  */
 Smb::FileHandler
-SmbUtil::openFile(Smb::Context context, const QString &smb_path, int flags , mode_t mode)
-{   
-    Smb::FileHandler fd = ::smbc_getFunctionOpen(context)
-                            (context, smb_path.toLocal8Bit().constData(), flags, mode);
+SmbUtil::openFile(Smb::Context context, const QString& smb_path, int flags, mode_t mode)
+{
+    Smb::FileHandler fd = ::smbc_getFunctionOpen(context)(context, smb_path.toLocal8Bit().constData(), flags, mode);
 
-    if (fd == 0 && errno != EISDIR)
-    {
+    if (fd == 0 && errno != EISDIR) {
         QString ipUrl = NetUtil::urlConvertHostnameToIP(smb_path);
-        if (!ipUrl.isEmpty())
-        {
-            fd = ::smbc_getFunctionOpen(context)
-                    (context, ipUrl.toLocal8Bit().constData(), flags, mode);
+        if (!ipUrl.isEmpty()) {
+            fd = ::smbc_getFunctionOpen(context)(context, ipUrl.toLocal8Bit().constData(), flags, mode);
         }
     }
-    if (fd == 0)
-    {
+    if (fd == 0) {
         SHOW_ERRNO(smb_path);
     }
     return fd;
 }
-
 
 //===============================================================================================
 /*!
@@ -277,28 +252,22 @@ SmbUtil::openFile(Smb::Context context, const QString &smb_path, int flags , mod
  * \return  the FileHandler or NULL when it is not possible to open the directory
  */
 Smb::FileHandler
-SmbUtil::openDir(Smb::Context context, const QString &smb_string)
-{ 
-  Smb::FileHandler fd = ::smbc_getFunctionOpendir(context)
-                             (context, smb_string.toLocal8Bit().constData());
+SmbUtil::openDir(Smb::Context context, const QString& smb_string)
+{
+    Smb::FileHandler fd = ::smbc_getFunctionOpendir(context)(context, smb_string.toLocal8Bit().constData());
 
-  if (fd == 0)
-  {
-      //try to use an IP address if possible
-       QString ipUrl = NetUtil::urlConvertHostnameToIP(smb_string);
-       if (!ipUrl.isEmpty())
-       {
-           fd = ::smbc_getFunctionOpendir(context)
-                                        (context, ipUrl.toLocal8Bit().constData());
-       }
-  }
-  if (fd == 0)
-  {
-      SHOW_ERRNO(smb_string);
-  }
-  return fd;
+    if (fd == 0) {
+        //try to use an IP address if possible
+        QString ipUrl = NetUtil::urlConvertHostnameToIP(smb_string);
+        if (!ipUrl.isEmpty()) {
+            fd = ::smbc_getFunctionOpendir(context)(context, ipUrl.toLocal8Bit().constData());
+        }
+    }
+    if (fd == 0) {
+        SHOW_ERRNO(smb_string);
+    }
+    return fd;
 }
-
 
 //===============================================================================================
 /*!
@@ -308,8 +277,7 @@ SmbUtil::openDir(Smb::Context context, const QString &smb_string)
  */
 void SmbUtil::closeHandle(Smb::Context context, Smb::FileHandler fd)
 {
-    if (fd)
-    {
+    if (fd) {
         ::smbc_getFunctionClose(context)(context, fd);
     }
 }
@@ -339,63 +307,54 @@ void SmbUtil::setAuthenticationCallback(Smb::AuthenticationFunction fn)
  * \return   one of the \ref StatReturn
  */
 SmbUtil::StatReturn
-SmbUtil::getStatInfo(const QString &smb_path, struct stat* st)
-{   
-    Smb::Context context = createContext();       
-    Q_ASSERT(context);  
+SmbUtil::getStatInfo(const QString& smb_path, struct stat* st)
+{
+    Smb::Context context = createContext();
+    Q_ASSERT(context);
     StatReturn ret = StatInvalid;
     int slashes = smb_path.count(QDir::separator());
     Smb::FileHandler fd = 0;
     ::memset(st, 0, sizeof(struct stat));
-    if ((fd=openDir(context, smb_path)) )
-    {
-        ret = guessDirType(context,fd);
+    if ((fd = openDir(context, smb_path))) {
+        ret = guessDirType(context, fd);
         closeHandle(context, fd);
-        if (ret == StatDir)
-        {
+        if (ret == StatDir) {
             //  smb:// -> slahes=2   smb://workgroup -> slahes=2   smb://host/share -> slashes=3=URL_SLASHES_NUMBER_FOR_SHARES
-            if (slashes == URL_SLASHES_NUMBER_FOR_SHARES)
-            {
+            if (slashes == URL_SLASHES_NUMBER_FOR_SHARES) {
                 ret = StatShare;
             }
-            (void)getStat(context,smb_path,st);
+            (void)getStat(context, smb_path, st);
         }
-    }
-    else if (errno != EACCES && errno != ECONNREFUSED && slashes >= URL_SLASHES_NUMBER_FOR_SHARES) // perhaps is a file
+    } else if (errno != EACCES && errno != ECONNREFUSED && slashes >= URL_SLASHES_NUMBER_FOR_SHARES) // perhaps is a file
     {
-        errno = 0;        
-        if (getStat(context,smb_path,st) == 0)
-        {
+        errno = 0;
+        if (getStat(context, smb_path, st) == 0) {
             ret = StatDone;
         }
     }
 
-    if (errno != 0)
-    {
+    if (errno != 0) {
         SHOW_ERRNO(smb_path);
-        switch(errno)
-        {
-           case EACCES:
-                //force shares to have Directory attribute
-                if (slashes == URL_SLASHES_NUMBER_FOR_SHARES)
-                {
-                     st->st_mode |= S_IFDIR;
-                }
-                ret = StatNoAccess; //authentication should have failed
-                break;
-           case ENOENT:
-           case ENODEV:
-           case ECONNREFUSED:
-                ret = StatDoesNotExist; //item does not exist
-                break;
-           default:
-                break;
+        switch (errno) {
+        case EACCES:
+            //force shares to have Directory attribute
+            if (slashes == URL_SLASHES_NUMBER_FOR_SHARES) {
+                st->st_mode |= S_IFDIR;
+            }
+            ret = StatNoAccess; //authentication should have failed
+            break;
+        case ENOENT:
+        case ENODEV:
+        case ECONNREFUSED:
+            ret = StatDoesNotExist; //item does not exist
+            break;
+        default:
+            break;
         }
     }
     deleteContext(context);
     return ret;
 }
-
 
 //===============================================================================================
 /*!
@@ -407,37 +366,33 @@ SmbUtil::getStatInfo(const QString &smb_path, struct stat* st)
 SmbUtil::StatReturn
 SmbUtil::guessDirType(Smb::Context context, Smb::FileHandler fd)
 {
-    struct smbc_dirent	*dirent=0;
+    struct smbc_dirent* dirent = 0;
     StatReturn ret = StatDone;
-    while (ret == StatDone &&
-           (dirent = smbc_getFunctionReaddir(context)(context, fd)) )
-    {
-        if (!dirent->name[0] && dirent->smbc_type != SMBC_SERVER )
-        {
+    while (ret == StatDone && (dirent = smbc_getFunctionReaddir(context)(context, fd))) {
+        if (!dirent->name[0] && dirent->smbc_type != SMBC_SERVER) {
             continue;
         }
-        switch(dirent->smbc_type)
-        {
-            //current item is a Host
-            case SMBC_FILE_SHARE:                
-                 ret = StatHost;
+        switch (dirent->smbc_type) {
+        //current item is a Host
+        case SMBC_FILE_SHARE:
+            ret = StatHost;
             break;
-            //current item is a Workgroup
-            case SMBC_SERVER:
-                 ret = StatWorkgroup;
+        //current item is a Workgroup
+        case SMBC_SERVER:
+            ret = StatWorkgroup;
             break;
-            //current item is Root smb://
-            case SMBC_WORKGROUP:
+        //current item is Root smb://
+        case SMBC_WORKGROUP:
             break;
-            //ignore system shares
-            case SMBC_PRINTER_SHARE:
-            case SMBC_COMMS_SHARE:
-            case SMBC_IPC_SHARE:
+        //ignore system shares
+        case SMBC_PRINTER_SHARE:
+        case SMBC_COMMS_SHARE:
+        case SMBC_IPC_SHARE:
             break;
-            //current item is Common directory
-            // or a share, shares are handdled by the caller
-            default:
-                 ret = StatDir;
+        //current item is Common directory
+        // or a share, shares are handdled by the caller
+        default:
+            ret = StatDir;
             break;
         }
     }
@@ -452,116 +407,96 @@ SmbUtil::guessDirType(Smb::Context context, Smb::FileHandler fd)
  * \param filters a QDir like filter
  * \return The string list that matches \a filters
  */
-QStringList SmbUtil::listContent(QString smb_path, bool recursive, QDir::Filters filters , const QStringList &filterNames)
+QStringList SmbUtil::listContent(QString smb_path, bool recursive, QDir::Filters filters, const QStringList& filterNames)
 {
     QStringList content;
     Smb::Context context = createContext();
-    Q_ASSERT(context);   
-    QStringList  paths_Dot_or_DotDot;
-    Smb::FileHandler fd = openDir(context,smb_path);
-    if (fd)
-    {
-        struct smbc_dirent	*dirent = 0;
-        const char *cur_name        = 0;
-        while ((dirent = smbc_getFunctionReaddir(context)(context, fd)) )
-        {           
+    Q_ASSERT(context);
+    QStringList paths_Dot_or_DotDot;
+    Smb::FileHandler fd = openDir(context, smb_path);
+    if (fd) {
+        struct smbc_dirent* dirent = 0;
+        const char* cur_name = 0;
+        while ((dirent = smbc_getFunctionReaddir(context)(context, fd))) {
             //first check for hidden files
-            if (!(filters & QDir::Hidden) && dirent->name[0] == '.')
-            {
+            if (!(filters & QDir::Hidden) && dirent->name[0] == '.') {
                 continue;
-            }           
-            if ( !dirent->name[0] && dirent->smbc_type != SMBC_SERVER)
-            {
-                //it may be a libsmbclient bug                
+            }
+            if (!dirent->name[0] && dirent->smbc_type != SMBC_SERVER) {
+                //it may be a libsmbclient bug
                 continue;
             }
             cur_name = dirent->name;
             QString path;
             bool itemHasContent = false;
-            switch(dirent->smbc_type)
-            {
-               case SMBC_PRINTER_SHARE:
-               case SMBC_COMMS_SHARE:
-               case SMBC_IPC_SHARE:
-                    continue;
-                    break;
-               case SMBC_WORKGROUP:
-               case SMBC_SERVER:                    
-                    itemHasContent = true;
-                    path = LocationUrl::SmbURL;
-                    if (dirent->smbc_type == SMBC_SERVER)
-                    {
-                         QString goodHostName = findSmBServer(*dirent);
-                         //path += NetUtil::normalizeHostName(goodHostName);
-                         path += goodHostName;
-                    }
-                    else
-                    {
-                        path += cur_name;
-                    }
-                    break;
-               case SMBC_DIR:                   
-                    if (filters & QDir::Dirs)
-                    {
-                        bool isDot     = ::strcmp(".", cur_name) == 0;
-                        bool isDotDot  = ::strcmp("..", cur_name) == 0;
-                        if(      (!(filters & QDir::NoDot)    && isDot)
-                              || (!(filters & QDir::NoDotDot) && isDotDot)
-                              || (!isDot && !isDotDot))
-                        {                            
-                             if (!isDot && !isDotDot)
-                             {
-                                 itemHasContent = true;
-                                 path = smb_path + QDir::separator() + cur_name;
-                             }
-                             else // (isDot || isDotDot)
-                             {
-                                 paths_Dot_or_DotDot.append(smb_path + QDir::separator() + cur_name);
-                             }
+            switch (dirent->smbc_type) {
+            case SMBC_PRINTER_SHARE:
+            case SMBC_COMMS_SHARE:
+            case SMBC_IPC_SHARE:
+                continue;
+                break;
+            case SMBC_WORKGROUP:
+            case SMBC_SERVER:
+                itemHasContent = true;
+                path = LocationUrl::SmbURL;
+                if (dirent->smbc_type == SMBC_SERVER) {
+                    QString goodHostName = findSmBServer(*dirent);
+                    //path += NetUtil::normalizeHostName(goodHostName);
+                    path += goodHostName;
+                } else {
+                    path += cur_name;
+                }
+                break;
+            case SMBC_DIR:
+                if (filters & QDir::Dirs) {
+                    bool isDot = ::strcmp(".", cur_name) == 0;
+                    bool isDotDot = ::strcmp("..", cur_name) == 0;
+                    if ((!(filters & QDir::NoDot) && isDot)
+                        || (!(filters & QDir::NoDotDot) && isDotDot)
+                        || (!isDot && !isDotDot)) {
+                        if (!isDot && !isDotDot) {
+                            itemHasContent = true;
+                            path = smb_path + QDir::separator() + cur_name;
+                        } else // (isDot || isDotDot)
+                        {
+                            paths_Dot_or_DotDot.append(smb_path + QDir::separator() + cur_name);
                         }
                     }
-                    break;
-               case SMBC_FILE:
-               case SMBC_LINK:
-                    if (filters & QDir::Files)
-                    {                     
-                        path = smb_path + QDir::separator() + cur_name;
-                    }
-                    break;
-               case SMBC_FILE_SHARE:                   
-                    if (checkValidShareName(cur_name))
-                    {
-                        itemHasContent = true;
-                        path = smb_path + QDir::separator() + cur_name;
-                    }
-                    break;
-            }//switch
-            if (!path.isEmpty())
-            {
-                if (filterNames.isEmpty() || namesMatchFilter(cur_name, filterNames))
-                {
+                }
+                break;
+            case SMBC_FILE:
+            case SMBC_LINK:
+                if (filters & QDir::Files) {
+                    path = smb_path + QDir::separator() + cur_name;
+                }
+                break;
+            case SMBC_FILE_SHARE:
+                if (checkValidShareName(cur_name)) {
+                    itemHasContent = true;
+                    path = smb_path + QDir::separator() + cur_name;
+                }
+                break;
+            } //switch
+            if (!path.isEmpty()) {
+                if (filterNames.isEmpty() || namesMatchFilter(cur_name, filterNames)) {
                     content.append(path);
                 }
-                if (recursive && itemHasContent )
-                {
+                if (recursive && itemHasContent) {
                     content += listContent(path, true, filters, filterNames);
                 }
             }
-        }//while
+        } //while
         closeHandle(context, fd);
-    }//if (fd)
-    else
-    {
+    } //if (fd)
+    else {
         SHOW_ERRNO(smb_path);
     }
     deleteContext(context);
-    if (paths_Dot_or_DotDot.count() > 0)
-    {
+    if (paths_Dot_or_DotDot.count() > 0) {
         content += paths_Dot_or_DotDot;
     }
     return content;
 }
-
 
 //===============================================================================================
 /*!
@@ -584,51 +519,42 @@ QStringList SmbUtil::walkForShares(QString smb_path)
     QStringList content;
     Smb::Context context = createContext();
     Q_ASSERT(context);
-    Smb::FileHandler fd = openDir(context,smb_path);
-    if (fd)
-    {
-        struct smbc_dirent	*dirent = 0;
-        const char *cur_name        = 0;
+    Smb::FileHandler fd = openDir(context, smb_path);
+    if (fd) {
+        struct smbc_dirent* dirent = 0;
+        const char* cur_name = 0;
         QString path;
-        while ((dirent = smbc_getFunctionReaddir(context)(context, fd)))
-        {          
+        while ((dirent = smbc_getFunctionReaddir(context)(context, fd))) {
             cur_name = dirent->name;
-            if ( !dirent->name[0] && dirent->smbc_type != SMBC_SERVER)
-            {
-                //it may be a libsmbclient bug               
-                    continue;             
+            if (!dirent->name[0] && dirent->smbc_type != SMBC_SERVER) {
+                //it may be a libsmbclient bug
+                continue;
             }
-            switch(dirent->smbc_type)
-            {
-               case SMBC_WORKGROUP:
-               case SMBC_SERVER:
-                    path = LocationUrl::SmbURL;
-                    if (dirent->smbc_type == SMBC_SERVER)
-                    {
-                        QString goodHostName = findSmBServer(*dirent);
-                        //path += NetUtil::normalizeHostName(goodHostName);
-                        path += goodHostName;
-                    }
-                    else
-                    {
-                        path += cur_name;
-                    }
-                    content += walkForShares(path);
-                    break;
-               case SMBC_FILE_SHARE:                   
-                    if (checkValidShareName(cur_name))
-                    {
-                        path = smb_path + QDir::separator() + cur_name;
-                        content.append(path);
-                    }
-                    break;
-            }//switch
-        }//while
-    }//if (fd)
+            switch (dirent->smbc_type) {
+            case SMBC_WORKGROUP:
+            case SMBC_SERVER:
+                path = LocationUrl::SmbURL;
+                if (dirent->smbc_type == SMBC_SERVER) {
+                    QString goodHostName = findSmBServer(*dirent);
+                    //path += NetUtil::normalizeHostName(goodHostName);
+                    path += goodHostName;
+                } else {
+                    path += cur_name;
+                }
+                content += walkForShares(path);
+                break;
+            case SMBC_FILE_SHARE:
+                if (checkValidShareName(cur_name)) {
+                    path = smb_path + QDir::separator() + cur_name;
+                    content.append(path);
+                }
+                break;
+            } //switch
+        } //while
+    } //if (fd)
     deleteContext(context);
     return content;
 }
-
 
 //===============================================================================================
 /*!
@@ -639,20 +565,17 @@ QStringList SmbUtil::walkForShares(QString smb_path)
  * \param shareName
  * \return TRUE if the share has a good name (should contain files), FALSE if it is supposed to be a system share
  */
-bool SmbUtil::checkValidShareName(const char *shareName)
+bool SmbUtil::checkValidShareName(const char* shareName)
 {
-    if (::strcmp(shareName, "print$") == 0)
-    {
-      return false;
+    if (::strcmp(shareName, "print$") == 0) {
+        return false;
     }
-    if (::strcmp(shareName, "ADMIN$") == 0)
-    {
-      return false;
+    if (::strcmp(shareName, "ADMIN$") == 0) {
+        return false;
     }
 
     return true;
 }
-
 
 //===============================================================================================
 /*!
@@ -662,44 +585,39 @@ bool SmbUtil::checkValidShareName(const char *shareName)
  * \return StatDone in case of success or StatInvalid.
  */
 SmbUtil::StatReturn
-SmbUtil::getStatvfsInfo(const QString &smb_path, struct statvfs *st)
+SmbUtil::getStatvfsInfo(const QString& smb_path, struct statvfs* st)
 {
     Smb::Context context = createContext();
     Q_ASSERT(context);
-    ::memset(st,0,sizeof(struct statvfs));
+    ::memset(st, 0, sizeof(struct statvfs));
     StatReturn ret = StatInvalid;
-    Smb::FileHandler fd = openDir(context,smb_path);
-    if (fd == 0)
-    {
-        fd = openFile(context,smb_path);
+    Smb::FileHandler fd = openDir(context, smb_path);
+    if (fd == 0) {
+        fd = openFile(context, smb_path);
     }
     if (fd == 0) // item does not exist neither dir nor file
     {
         //usually smb_path is a file that does not exist yet
         //so using the path
         int lastSlash = smb_path.lastIndexOf(QDir::separator());
-        if (lastSlash != -1)
-        {
-             QString path (smb_path.mid(0,lastSlash));
-             fd = openDir(context,path);
+        if (lastSlash != -1) {
+            QString path(smb_path.mid(0, lastSlash));
+            fd = openDir(context, path);
         }
     }
-    if (fd != 0)
-    {
-        ret = static_cast<StatReturn> (::smbc_getFunctionFstatVFS(context)(context,fd, st));
+    if (fd != 0) {
+        ret = static_cast<StatReturn>(::smbc_getFunctionFstatVFS(context)(context, fd, st));
         closeHandle(context, fd);
     }
     deleteContext(context);
     return ret;
 }
 
-
-bool SmbUtil::namesMatchFilter(const QString & str, const QStringList &filterNames)
+bool SmbUtil::namesMatchFilter(const QString& str, const QStringList& filterNames)
 {
     bool ret = true;
     int counter = filterNames.count();
-    while (ret && counter--)
-    {
+    while (ret && counter--) {
         QRegExp regExp(filterNames.at(counter), Qt::CaseSensitive, QRegExp::Wildcard);
         ret = regExp.exactMatch(str);
     }
@@ -717,61 +635,50 @@ bool SmbUtil::namesMatchFilter(const QString & str, const QStringList &filterNam
  *
  * \return the hostname
  */
-QString SmbUtil::findSmBServer(const smbc_dirent & dirent)
+QString SmbUtil::findSmBServer(const smbc_dirent& dirent)
 {
     QString host;
-    if (dirent.name[0] != 0)
-    {
+    if (dirent.name[0] != 0) {
         QString name(dirent.name);
         host = name;
     }
-    if (host.isEmpty())
-    {
+    if (host.isEmpty()) {
         QString comment(dirent.comment);
-        if (!comment.isEmpty())
-        {
+        if (!comment.isEmpty()) {
             QString fullName = comment.split(QLatin1Char(' '), QString::SkipEmptyParts).first();
-            if (!fullName.isEmpty())
-            {
+            if (!fullName.isEmpty()) {
                 host = fullName;
             }
         }
     }
-    if (host.isEmpty())
-    {
+    if (host.isEmpty()) {
         host = QLatin1String("localhost");
     }
     return host.toLower();
 }
 
-
 bool SmbUtil::changePermissions(Smb::Context context, const QString& smb_path, mode_t mode)
 {
     int ret = ::smbc_getFunctionChmod(context)(context, smb_path.toLocal8Bit().constData(), mode);
-    if (ret < 0)
-    {
+    if (ret < 0) {
         SHOW_ERRNO(smb_path);
     }
     return ret == 0;
 }
 
-
-int
-SmbUtil::getFstat(Smb::Context context, Smb::FileHandler fd, struct stat*  st)
+int SmbUtil::getFstat(Smb::Context context, Smb::FileHandler fd, struct stat* st)
 {
-     ::memset(st,0,sizeof(struct stat));
-     int ret = ::smbc_getFunctionFstat(context)(context,fd, st);
-     DBG_STAT(ret);
-     return ret;
+    ::memset(st, 0, sizeof(struct stat));
+    int ret = ::smbc_getFunctionFstat(context)(context, fd, st);
+    DBG_STAT(ret);
+    return ret;
 }
 
-
-int
-SmbUtil::getStat(Smb::Context context, const QString& smb_path, struct stat*  st)
+int SmbUtil::getStat(Smb::Context context, const QString& smb_path, struct stat* st)
 {
-    ::memset(st,0,sizeof(struct stat));
+    ::memset(st, 0, sizeof(struct stat));
     DBG(<< smb_path);
-    int ret = ::smbc_getFunctionStat(context)(context,smb_path.toLocal8Bit().constData(), st);
+    int ret = ::smbc_getFunctionStat(context)(context, smb_path.toLocal8Bit().constData(), st);
     DBG_STAT(ret);
     return ret;
 }

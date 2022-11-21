@@ -22,14 +22,14 @@
 #ifndef DIRITEMINFO_H
 #define DIRITEMINFO_H
 
-#include <QtGlobal>
-#include <QVector>
-#include <QFileInfo>
-#include <QSharedData>
 #include <QDateTime>
 #include <QDir>
-#include <QMimeType>
+#include <QFileInfo>
 #include <QMimeDatabase>
+#include <QMimeType>
+#include <QSharedData>
+#include <QVector>
+#include <QtGlobal>
 
 class DirItemInfoPrivate;
 
@@ -41,13 +41,12 @@ class DirItemInfoPrivate;
  *     * any information about the item type, if it is Local/Remove
  *     *
  */
-class DirItemInfo
-{
+class DirItemInfo {
 public:
     DirItemInfo();
-    DirItemInfo(const QString &filePath);
-    DirItemInfo(const DirItemInfo &other);
-    DirItemInfo(const QFileInfo &fi);
+    DirItemInfo(const QString& filePath);
+    DirItemInfo(const DirItemInfo& other);
+    DirItemInfo(const QFileInfo& fi);
 
     virtual ~DirItemInfo();
 
@@ -70,15 +69,15 @@ public:
 
     QFileInfo diskFileInfo() const;
 
-    inline void swap(DirItemInfo &other) { qSwap(d_ptr, other.d_ptr); }
+    inline void swap(DirItemInfo& other) { qSwap(d_ptr, other.d_ptr); }
 
-    virtual inline DirItemInfo &operator=(const DirItemInfo &other)
+    virtual inline DirItemInfo& operator=(const DirItemInfo& other)
     {
-        swap(*(const_cast<DirItemInfo *>(&other)));
+        swap(*(const_cast<DirItemInfo*>(&other)));
         return *this;
     }
 
-    virtual bool exists()   const;
+    virtual bool exists() const;
     virtual QString filePath() const;
     virtual QString fileName() const;
     virtual QString path() const;
@@ -108,15 +107,15 @@ public:
     virtual bool isBrowsable() const;
     virtual bool needsAuthentication() const;
     virtual QString authenticationPath() const;
-    virtual void setFile(const QString &dir, const QString &file);
-    virtual void setFile(const QString &fullname);
+    virtual void setFile(const QString& dir, const QString& file);
+    virtual void setFile(const QString& fullname);
     virtual bool permission(QFile::Permissions permissions) const;
-    void fillFromStatBuf(const struct stat &statBuffer);
+    void fillFromStatBuf(const struct stat& statBuffer);
     void setAsHost();
     void setAsShare();
 
 public:
-    static QString removeExtraSlashes(const QString &url, int firstSlashIndex = -1);
+    static QString removeExtraSlashes(const QString& url, int firstSlashIndex = -1);
 
 #if 0
     virtual QString path() const;
@@ -127,7 +126,7 @@ public:
 #endif
 
 protected:
-    QString filePathFrom(const QString &path) const;
+    QString filePathFrom(const QString& path) const;
 
 protected:
     QSharedDataPointer<DirItemInfoPrivate> d_ptr;
@@ -138,14 +137,12 @@ typedef QVector<DirItemInfo> DirItemInfoList;
 Q_DECLARE_SHARED(DirItemInfo)
 Q_DECLARE_METATYPE(DirItemInfo)
 
-
-class  DirItemInfoPrivate : public QSharedData
-{
+class DirItemInfoPrivate : public QSharedData {
 public:
     DirItemInfoPrivate();
-    DirItemInfoPrivate(const DirItemInfoPrivate &other);
-    DirItemInfoPrivate(const QFileInfo &fi);
-    void setFileInfo(const QFileInfo &);
+    DirItemInfoPrivate(const DirItemInfoPrivate& other);
+    DirItemInfoPrivate(const QFileInfo& fi);
+    void setFileInfo(const QFileInfo&);
 
 public:
     bool _isValid : 1;
@@ -162,10 +159,10 @@ public:
     bool _isWritable : 1;
     bool _isExecutable : 1;
     bool _isLocalSharedDir : 1; //!< the directory in the local disk is shared folder (perhaps using Samba)
-    bool _isHost : 1;      //!< the item points to a host like fish://localhost, smb://10.10.200.1, etc.
-    bool _isWorkGroup : 1;      //!< specific to Samba
-    bool _isNetworkShare : 1;   //!< samba share (entry point)
-    bool _needsAuthentication: 1; //!< the url may require authentication do access
+    bool _isHost : 1; //!< the item points to a host like fish://localhost, smb://10.10.200.1, etc.
+    bool _isWorkGroup : 1; //!< specific to Samba
+    bool _isNetworkShare : 1; //!< samba share (entry point)
+    bool _needsAuthentication : 1; //!< the url may require authentication do access
 
     QFile::Permissions _permissions;
     qint64 _size;
@@ -189,16 +186,16 @@ public:
  */
 struct ActionPaths {
 public:
-    ActionPaths() {}
-    ActionPaths(const QString &source) { setSource(source); }
+    ActionPaths() { }
+    ActionPaths(const QString& source) { setSource(source); }
 
-    inline void setSource(const QString &source)
+    inline void setSource(const QString& source)
     {
         int pathLen = source.lastIndexOf(QDir::separator());
 
         if (pathLen != -1) {
-            _source   = source;
-            _sFile    = QStringRef(&_source, pathLen + 1,  _source.size() - pathLen - 1);
+            _source = source;
+            _sFile = QStringRef(&_source, pathLen + 1, _source.size() - pathLen - 1);
             _origPath = QStringRef(&_source, 0, pathLen);
 
         } else {
@@ -208,23 +205,23 @@ public:
         }
     }
 
-    inline void setTargetPathOnly(const QString &path)
+    inline void setTargetPathOnly(const QString& path)
     {
         _targetPath = path;
-        _target     = path +  QDir::separator();
-        _target    += _sFile;
+        _target = path + QDir::separator();
+        _target += _sFile;
     }
 
-    inline void setTargetFullName(const QString &fullPathname)
+    inline void setTargetFullName(const QString& fullPathname)
     {
         _target = fullPathname;
         int lastSeparator = _target.lastIndexOf(QDir::separator());
         if (lastSeparator > 0) {
-            _targetPath  = _target.mid(0, lastSeparator);
+            _targetPath = _target.mid(0, lastSeparator);
         }
     }
 
-    inline ActionPaths &operator=(const ActionPaths &other)
+    inline ActionPaths& operator=(const ActionPaths& other)
     {
         setSource(other._source);
         setTargetFullName(other._target);
@@ -234,10 +231,10 @@ public:
     inline bool areEquals() const { return _source == _target; }
     inline bool arePathsEquals() const { return QStringRef::compare(_origPath, _targetPath) == 0; }
 
-    inline const QString &source() const { return _source; }
-    inline const QString &target() const { return _target; }
-    inline const QString &targetPath() const { return _targetPath; }
-    inline const QStringRef &file() const { return _sFile; }
+    inline const QString& source() const { return _source; }
+    inline const QString& target() const { return _target; }
+    inline const QString& targetPath() const { return _targetPath; }
+    inline const QStringRef& file() const { return _sFile; }
     inline int baseOrigSize() const { return _origPath.size(); }
 
     inline void toggle()
@@ -248,15 +245,15 @@ public:
     }
 
 private:
-    QString _source;      //!<   source full pathname
-    QString _target;      //!<   target full pathname
-    QString _targetPath;  //!<   target path only
-    QStringRef _sFile;       //!<   source file name only
-    QStringRef _origPath;    //!<   source path only
+    QString _source; //!<   source full pathname
+    QString _target; //!<   target full pathname
+    QString _targetPath; //!<   target path only
+    QStringRef _sFile; //!<   source file name only
+    QStringRef _origPath; //!<   source path only
 };
 
 Q_DECLARE_METATYPE(ActionPaths)
 
-typedef QList<ActionPaths>       ActionPathList;
+typedef QList<ActionPaths> ActionPathList;
 
 #endif // DIRITEMINFO_H

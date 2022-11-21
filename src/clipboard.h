@@ -34,30 +34,31 @@
  * Date: 1/22/2014
  */
 
-#ifndef  CLIPBOARD_H
-#define  CLIPBOARD_H
+#ifndef CLIPBOARD_H
+#define CLIPBOARD_H
 
 #include <QMimeData>
-#include <QUrl>
 #include <QStringList>
+#include <QUrl>
 
 class DirModelMimeData;
 
 enum ClipboardOperation {
-    NoClipboard, ClipboardCopy, ClipboardCut
+    NoClipboard,
+    ClipboardCopy,
+    ClipboardCut
 };
 
 /*!
  * \brief The Clipboard class handles global clipboard storage
  */
-class Clipboard : public QObject
-{
+class Clipboard : public QObject {
     Q_OBJECT
 public:
-    explicit Clipboard(QObject *parent = 0);
+    explicit Clipboard(QObject* parent = 0);
     ~Clipboard();
 
-    QStringList paste(ClipboardOperation &operation);
+    QStringList paste(ClipboardOperation& operation);
     int storedUrlsCounter();
 
     inline bool hasClipboardModifiedByOtherApplication() const
@@ -66,65 +67,61 @@ public:
     }
 
 public slots:
-    void cut(const QStringList  &names, const QString &path);
-    void copy(const QStringList &names, const QString &path);
+    void cut(const QStringList& names, const QString& path);
+    void copy(const QStringList& names, const QString& path);
     void clear();
 
 signals:
     void clipboardChanged();
 
 private slots:
-    void onClipboardChanged ();
+    void onClipboardChanged();
 
 private:
-    void storeOnClipboard(const QStringList &names, ClipboardOperation op, const QString &curPath);
+    void storeOnClipboard(const QStringList& names, ClipboardOperation op, const QString& curPath);
+
 private:
-    DirModelMimeData *m_mimeData;
+    DirModelMimeData* m_mimeData;
     bool m_clipboardModifiedByOther;
 };
-
 
 /*!
  * \brief The DirModelMimeData class is the storage on Clipboard
  */
-class DirModelMimeData : public QMimeData
-{
+class DirModelMimeData : public QMimeData {
 public:
     explicit DirModelMimeData();
     ~DirModelMimeData();
 
     virtual QStringList formats() const { return m_formats; }
-    virtual bool hasFormat ( const QString &mimeType ) const;
+    virtual bool hasFormat(const QString& mimeType) const;
 
 public:
     enum ClipBoardDataOwner {
-        Nobody,    // might have failed
+        Nobody, // might have failed
         Application,
         MySelf
     };
 
-    ClipBoardDataOwner setIntoClipboard(const QStringList &files, const QString &path, ClipboardOperation operation);
-    const QMimeData *clipboardMimeData();
-    QStringList storedUrls(ClipboardOperation &operation);
+    ClipBoardDataOwner setIntoClipboard(const QStringList& files, const QString& path, ClipboardOperation operation);
+    const QMimeData* clipboardMimeData();
+    QStringList storedUrls(ClipboardOperation& operation);
 
 private:
-    static QList<QUrl> gnomeUrls(const QMimeData *mime, ClipboardOperation &operation);
+    static QList<QUrl> gnomeUrls(const QMimeData* mime, ClipboardOperation& operation);
     ClipboardOperation clipBoardOperation();
-    bool fillClipboard(const QStringList &files, const QString &path, ClipboardOperation operation);
-    QStringList makeFullPath(const QStringList &files, const QString &path);
-    bool testClipboardContent(const QStringList &files, const QString &path);
+    bool fillClipboard(const QStringList& files, const QString& path, ClipboardOperation operation);
+    QStringList makeFullPath(const QStringList& files, const QString& path);
+    bool testClipboardContent(const QStringList& files, const QString& path);
 
 private:
     QStringList m_formats;
-    const QMimeData *m_appMime;
+    const QMimeData* m_appMime;
     QByteArray m_gnomeData;
     QList<QUrl> m_urls;
 
-    static DirModelMimeData *m_globalMimeData; //!< some mobile devices do not use X, they may not have clipboard
+    static DirModelMimeData* m_globalMimeData; //!< some mobile devices do not use X, they may not have clipboard
     static int m_instances;
 };
 
-
-
 #endif //CLIPBOARD_H
-

@@ -39,16 +39,16 @@
 
 class DirItemInfo;
 
-typedef bool  (*CompareFunction)(const DirItemInfo &a, const DirItemInfo &b);
+typedef bool (*CompareFunction)(const DirItemInfo& a, const DirItemInfo& b);
 
-bool fileCompareExists(const DirItemInfo &a, const DirItemInfo &b);
-bool fileCompareAscending(const DirItemInfo &a, const DirItemInfo &b);
-bool fileCompareDescending(const DirItemInfo &a, const DirItemInfo &b);
+bool fileCompareExists(const DirItemInfo& a, const DirItemInfo& b);
+bool fileCompareAscending(const DirItemInfo& a, const DirItemInfo& b);
+bool fileCompareDescending(const DirItemInfo& a, const DirItemInfo& b);
 
-bool dateCompareDescending(const DirItemInfo &a, const DirItemInfo &b);
-bool dateCompareAscending(const DirItemInfo &a, const DirItemInfo &b);
+bool dateCompareDescending(const DirItemInfo& a, const DirItemInfo& b);
+bool dateCompareAscending(const DirItemInfo& a, const DirItemInfo& b);
 
-bool sizeCompareDescending(const DirItemInfo &a, const DirItemInfo &b);
-bool sizeCompareAscending(const DirItemInfo &a, const DirItemInfo &b);
+bool sizeCompareDescending(const DirItemInfo& a, const DirItemInfo& b);
+bool sizeCompareAscending(const DirItemInfo& a, const DirItemInfo& b);
 
 #endif // FILECOMPARE_H

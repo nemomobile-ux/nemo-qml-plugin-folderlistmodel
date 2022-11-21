@@ -27,16 +27,14 @@
 
 class SmbPlacesThread;
 
-
 /*!
  * \brief The SmbPlaces class gets the list of current Samba/CIFS shares
  */
 
-class SmbPlaces : public QObject
-{
+class SmbPlaces : public QObject {
     Q_OBJECT
 public:
-    explicit SmbPlaces(QObject *parent = 0);
+    explicit SmbPlaces(QObject* parent = 0);
     ~SmbPlaces();
 
 public:
@@ -45,9 +43,9 @@ public:
      *
      *  \return the list of the shares in the current network
      */
-    Q_INVOKABLE   QStringList listPlacesSync();
+    Q_INVOKABLE QStringList listPlacesSync();
 
-    Q_INVOKABLE   QStringList gePlaces() const;
+    Q_INVOKABLE QStringList gePlaces() const;
 
 public slots:
     /*!
@@ -56,22 +54,21 @@ public slots:
      *
      *  After the job is done the signal \ref sharesList is emitted within the current shares  list
      */
-    void        listPlacesAsync();
+    void listPlacesAsync();
 
-signals:  
-    void        sharesList(QStringList);
+signals:
+    void sharesList(QStringList);
 
 private slots:
-    void        onSmbPlacesThreadFinished();
+    void onSmbPlacesThreadFinished();
 
 private:
-    QStringList       m_sharesList;
-    SmbPlacesThread * m_thread;
+    QStringList m_sharesList;
+    SmbPlacesThread* m_thread;
 
 #if defined(REGRESSION_TEST_QSAMBACLIENT)
     friend class TestQSambaSuite;
 #endif
-
 };
 
 #endif // SMBPLACES_H

@@ -33,24 +33,20 @@ QString LocationURL::FishURL("fish:///");
 #endif
 // keep this list ordered
 const QStringList LocationUrl::m_supportedURLs = QStringList() << LocationUrl::CifsURL
-                                                 << LocationUrl::DiskRootURL
-                                                 << LocationUrl::SmbURL
-                                                 << LocationUrl::TrashRootURL
-                                                 ;
+                                                               << LocationUrl::DiskRootURL
+                                                               << LocationUrl::SmbURL
+                                                               << LocationUrl::TrashRootURL;
 
 LocationUrl::LocationUrl()
 {
-
 }
 
-
-const QStringList &LocationUrl::supportedURLs()
+const QStringList& LocationUrl::supportedURLs()
 {
     return m_supportedURLs;
 }
 
-
-bool LocationUrl::isSupportedUrl(const QUrl &url)
+bool LocationUrl::isSupportedUrl(const QUrl& url)
 {
     bool ret = url.isValid() && url.isLocalFile(); // local files does not need to check
     if (!ret && !url.scheme().isEmpty()) {

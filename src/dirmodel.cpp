@@ -29,57 +29,55 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
  */
 
-#include "dirselection.h"
 #include "dirmodel.h"
-#include "filesystemaction.h"
 #include "clipboard.h"
-#include "fmutil.h"
-#include "locationsfactory.h"
-#include "location.h"
-#include "locationurl.h"
+#include "dirselection.h"
 #include "disklocation.h"
-#include "trashlocation.h"
-#include "netauthenticationdata.h"
+#include "filesystemaction.h"
+#include "fmutil.h"
+#include "location.h"
 #include "locationitemdir.h"
-
+#include "locationsfactory.h"
+#include "locationurl.h"
+#include "netauthenticationdata.h"
+#include "trashlocation.h"
 
 #ifndef DO_NOT_USE_TAG_LIB
+#include <QImage>
 #include <taglib/attachedpictureframe.h>
-#include <taglib/id3v2tag.h>
+#include <taglib/audioproperties.h>
 #include <taglib/fileref.h>
+#include <taglib/id3v2tag.h>
 #include <taglib/mpegfile.h>
 #include <taglib/tag.h>
-#include <taglib/audioproperties.h>
-#include <QImage>
 #endif
 
+#include <QDateTime>
+#include <QDebug>
+#include <QDir>
+#include <QDirIterator>
+#include <QList>
+#include <QMetaType>
+#include <QMimeType>
+#include <QRegularExpression>
+#include <QScopedPointer>
+#include <QStandardPaths>
+#include <QUrl>
 #include <errno.h>
 #include <string.h>
-#include <QDirIterator>
-#include <QDir>
-#include <QDebug>
-#include <QUrl>
-#include <QMetaType>
-#include <QDateTime>
-#include <QMimeType>
-#include <QStandardPaths>
-#include <QList>
-#include <QScopedPointer>
-#include <QRegularExpression>
 
-#include<iostream>
-#include<algorithm>
+#include <algorithm>
+#include <iostream>
 
 #if defined(REGRESSION_TEST_FOLDERLISTMODEL)
-# include <QColor>
-# include <QBrush>
+#include <QBrush>
+#include <QColor>
 #endif
 
+#define IS_VALID_ROW(row) (row >= 0 && row < mDirectoryContents.count())
+#define WARN_ROW_OUT_OF_RANGE(row) qWarning() << Q_FUNC_INFO << this << "row:" << row << "Out of bounds access"
 
-#define IS_VALID_ROW(row)             (row >=0 && row < mDirectoryContents.count())
-#define WARN_ROW_OUT_OF_RANGE(row)    qWarning() << Q_FUNC_INFO << this << "row:" << row << "Out of bounds access"
-
-#define IS_FILE_MANAGER_IDLE()            (!mAwaitingResults)
+#define IS_FILE_MANAGER_IDLE() (!mAwaitingResults)
 
 #define IS_BROWSING_TRASH_ROOTDIR() (mCurLocation && mCurLocation->isTrashDisk() && mCurLocation->isRoot())
 
@@ -95,13 +93,10 @@ QHash<QByteArray, int> roleMapping;
  *
  */
 static CompareFunction availableCompareFunctions[3][2] = {
-    {fileCompareAscending, fileCompareDescending}
-    , {dateCompareAscending, dateCompareDescending}
-    , {sizeCompareAscending, sizeCompareDescending}
+    { fileCompareAscending, fileCompareDescending }, { dateCompareAscending, dateCompareDescending }, { sizeCompareAscending, sizeCompareDescending }
 };
 
-
-DirModel::DirModel(QObject *parent)
+DirModel::DirModel(QObject* parent)
     : DirItemAbstractListModel(parent)
     , mSearchFileContents(false)
     , mSearchRecursive(false)
@@ -119,45 +114,45 @@ DirModel::DirModel(QObject *parent)
     , mCompareFunction(0)
     , mExtFSWatcher(false)
     , mClipboard(new Clipboard(this))
-      // create global Authentication Data before mLocationFactory
+    // create global Authentication Data before mLocationFactory
     , mAuthData(NetAuthenticationDataList::getInstance(this))
     , mLocationFactory(new LocationsFactory(this))
     , mCurLocation(0)
-    , m_fsAction(new FileSystemAction(mLocationFactory, this) )
+    , m_fsAction(new FileSystemAction(mLocationFactory, this))
 {
     mNameFilters = QStringList() << "*";
 
     mSelection = new DirSelection(this, &mDirectoryContents);
 
     connect(m_fsAction, SIGNAL(progress(int, int, int)),
-            this,       SIGNAL(progress(int, int, int)));
+        this, SIGNAL(progress(int, int, int)));
 
     connect(m_fsAction, SIGNAL(added(DirItemInfo)),
-            this,       SLOT(onItemAdded(DirItemInfo)));
+        this, SLOT(onItemAdded(DirItemInfo)));
 
     connect(m_fsAction, SIGNAL(removed(DirItemInfo)),
-            this,       SLOT(onItemRemoved(DirItemInfo)));
+        this, SLOT(onItemRemoved(DirItemInfo)));
 
     connect(m_fsAction, SIGNAL(error(QString, QString)),
-            this,       SIGNAL(error(QString, QString)));
+        this, SIGNAL(error(QString, QString)));
 
-    connect(this,       SIGNAL(pathChanged(QString)),
-            m_fsAction, SLOT(pathChanged(QString)));
-
-    connect(mClipboard, SIGNAL(clipboardChanged()),
-            this,       SIGNAL(clipboardChanged()));
-
-    connect(m_fsAction,  SIGNAL(changed(DirItemInfo)),
-            this,        SLOT(onItemChanged(DirItemInfo)));
+    connect(this, SIGNAL(pathChanged(QString)),
+        m_fsAction, SLOT(pathChanged(QString)));
 
     connect(mClipboard, SIGNAL(clipboardChanged()),
-            m_fsAction, SLOT(onClipboardChanged()));
+        this, SIGNAL(clipboardChanged()));
+
+    connect(m_fsAction, SIGNAL(changed(DirItemInfo)),
+        this, SLOT(onItemChanged(DirItemInfo)));
+
+    connect(mClipboard, SIGNAL(clipboardChanged()),
+        m_fsAction, SLOT(onClipboardChanged()));
 
     connect(m_fsAction, SIGNAL(recopy(QStringList, QString)),
-            mClipboard, SLOT(copy(QStringList, QString)));
+        mClipboard, SLOT(copy(QStringList, QString)));
 
     connect(m_fsAction, SIGNAL(downloadTemporaryComplete(QString)),
-            this,       SIGNAL(downloadTemporaryComplete(QString)));
+        this, SIGNAL(downloadTemporaryComplete(QString)));
 
     // Connect signals for 'count' property
     connect(this, &DirModel::awaitingResultsChanged, this, &DirModel::countChanged);
@@ -165,37 +160,35 @@ DirModel::DirModel(QObject *parent)
 
     setCompareAndReorder();
 
-    foreach (const Location *l, mLocationFactory->availableLocations()) {
-        connect(l,     SIGNAL(itemsAdded(DirItemInfoList)),
-                this,  SLOT(onItemsAdded(DirItemInfoList)));
+    foreach (const Location* l, mLocationFactory->availableLocations()) {
+        connect(l, SIGNAL(itemsAdded(DirItemInfoList)),
+            this, SLOT(onItemsAdded(DirItemInfoList)));
 
-        connect(l,     SIGNAL(itemsFetched()),
-                this,  SLOT(onItemsFetched()));
+        connect(l, SIGNAL(itemsFetched()),
+            this, SLOT(onItemsFetched()));
 
-        connect(l,     SIGNAL(extWatcherItemAdded(DirItemInfo)),
-                this,  SLOT(onItemAddedOutsideFm(DirItemInfo)));
+        connect(l, SIGNAL(extWatcherItemAdded(DirItemInfo)),
+            this, SLOT(onItemAddedOutsideFm(DirItemInfo)));
 
-        connect(l,     SIGNAL(extWatcherItemRemoved(DirItemInfo)),
-                this,  SLOT(onItemRemovedOutSideFm(DirItemInfo)));
+        connect(l, SIGNAL(extWatcherItemRemoved(DirItemInfo)),
+            this, SLOT(onItemRemovedOutSideFm(DirItemInfo)));
 
-        connect(l,     SIGNAL(extWatcherItemChanged(DirItemInfo)),
-                this,  SLOT(onItemChangedOutSideFm(DirItemInfo)));
+        connect(l, SIGNAL(extWatcherItemChanged(DirItemInfo)),
+            this, SLOT(onItemChangedOutSideFm(DirItemInfo)));
 
-        connect(l,     SIGNAL(extWatcherChangesFetched(int)),
-                this,  SLOT(onExternalFsWorkerFinished(int)));
+        connect(l, SIGNAL(extWatcherChangesFetched(int)),
+            this, SLOT(onExternalFsWorkerFinished(int)));
 
-        connect(l,     SIGNAL(extWatcherPathChanged(QString)),
-                this,  SLOT(onThereAreExternalChanges(QString)));
+        connect(l, SIGNAL(extWatcherPathChanged(QString)),
+            this, SLOT(onThereAreExternalChanges(QString)));
 
-        connect(l,      SIGNAL(needsAuthentication(QString, QString)),
-                this,   SIGNAL(needsAuthentication(QString, QString)), Qt::QueuedConnection);
+        connect(l, SIGNAL(needsAuthentication(QString, QString)),
+            this, SIGNAL(needsAuthentication(QString, QString)), Qt::QueuedConnection);
 
-        connect(this,  SIGNAL(enabledExternalFSWatcherChanged(bool)),
-                l,     SLOT(setUsingExternalWatcher(bool)));
+        connect(this, SIGNAL(enabledExternalFSWatcherChanged(bool)),
+            l, SLOT(setUsingExternalWatcher(bool)));
     }
 }
-
-
 
 DirModel::~DirModel()
 {
@@ -264,7 +257,7 @@ QHash<int, QByteArray> DirModel::buildRoleNames() const
     return roles;
 }
 
-QVariant DirModel::data(int row, const QByteArray &stringRole) const
+QVariant DirModel::data(int row, const QByteArray& stringRole) const
 {
     QHash<QByteArray, int>::ConstIterator it = roleMapping.constFind(stringRole);
 
@@ -274,20 +267,18 @@ QVariant DirModel::data(int row, const QByteArray &stringRole) const
     return data(index(row, 0), *it);
 }
 
-QVariant DirModel::data(const QModelIndex &index, int role) const
+QVariant DirModel::data(const QModelIndex& index, int role) const
 {
 //its not for QML
 #if defined(REGRESSION_TEST_FOLDERLISTMODEL)
-    if (!index.isValid() ||
-            (role != Qt::DisplayRole && role != Qt::DecorationRole && role != Qt::BackgroundRole)
-       ) {
+    if (!index.isValid() || (role != Qt::DisplayRole && role != Qt::DecorationRole && role != Qt::BackgroundRole)) {
         return QVariant();
     }
     if (role == Qt::DecorationRole && index.column() == 0) {
         QIcon icon;
         QMimeType mime = mDirectoryContents.at(index.row()).mimeType();
         if (mime.isValid() && mDirectoryContents.at(index.row()).isLocal()) {
-            if (QIcon::hasThemeIcon(mime.iconName()) ) {
+            if (QIcon::hasThemeIcon(mime.iconName())) {
                 icon = QIcon::fromTheme(mime.iconName());
             } else if (QIcon::hasThemeIcon(mime.genericIconName())) {
                 icon = QIcon::fromTheme(mime.genericIconName());
@@ -295,7 +286,7 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
         }
         if (icon.isNull()) {
             if (mDirectoryContents.at(index.row()).isLocal()) {
-                icon =  QFileIconProvider().icon(mDirectoryContents.at(index.row()).diskFileInfo());
+                icon = QFileIconProvider().icon(mDirectoryContents.at(index.row()).diskFileInfo());
             }
 #if defined(SIMPLE_UI)
             else if (mDirectoryContents.at(index.row()).isHost()) {
@@ -307,9 +298,9 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
             }
 #endif
             else if (mDirectoryContents.at(index.row()).isDir()) {
-                icon =  QFileIconProvider().icon(QFileIconProvider::Folder);
+                icon = QFileIconProvider().icon(QFileIconProvider::Folder);
             } else {
-                icon =  QFileIconProvider().icon(QFileIconProvider::File);
+                icon = QFileIconProvider().icon(QFileIconProvider::File);
             }
         }
         return icon;
@@ -339,7 +330,7 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
         return QVariant();
 #endif
 
-    const DirItemInfo &fi = mDirectoryContents.at(index.row());
+    const DirItemInfo& fi = mDirectoryContents.at(index.row());
 
     switch (role) {
     case FileNameRole:
@@ -351,13 +342,8 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
             if (!mSearchFileContents) {
                 // When filtering, highlight search parameter in filenamex
                 int pos = fileName.toLower().indexOf(mSearchString.toLower());
-                fileName = QString("%1<b>%2</b>%3").arg(
-                    fileName.mid(0, pos),
-                    fileName.mid(pos, mSearchString.length()),
-                    fileName.mid(pos+mSearchString.length())
-                );
-            }
-            else if (!fi.isDir())  // Do not highlight folders when in search mode
+                fileName = QString("%1<b>%2</b>%3").arg(fileName.mid(0, pos), fileName.mid(pos, mSearchString.length()), fileName.mid(pos + mSearchString.length()));
+            } else if (!fi.isDir()) // Do not highlight folders when in search mode
                 // When searching, highlight full filename
                 fileName = "<b>" + fileName + "</b>";
         }
@@ -381,13 +367,12 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
         return fileSize(fi.size());
     }
     case IconSourceRole: {
-        const QString &fileName = fi.fileName();
+        const QString& fileName = fi.fileName();
 
         if (fi.isDir())
             return QLatin1String("image://theme/icon-m-common-directory");
 
-        if (fileName.endsWith(QLatin1String(".jpg"), Qt::CaseInsensitive) ||
-                fileName.endsWith(QLatin1String(".png"), Qt::CaseInsensitive)) {
+        if (fileName.endsWith(QLatin1String(".jpg"), Qt::CaseInsensitive) || fileName.endsWith(QLatin1String(".png"), Qt::CaseInsensitive)) {
             return QLatin1String("image://nemoThumbnail/") + fi.filePath();
         }
 
@@ -395,7 +380,7 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
     }
     case IconNameRole:
         return DirModel::getIcon(fi.absoluteFilePath(), fi.mimeType(), fi.isWorkGroup(), fi.isBrowsable(),
-                                 fi.isHost());
+            fi.isHost());
     case FilePathRole:
         return fi.filePath();
     case MimeTypeRole:
@@ -429,9 +414,9 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
     case IsBrowsableRole:
         return fi.isBrowsable();
     case IsSharingAllowedRole:
-        return     fi.isDir() && !fi.isSymLink() && !fi.isSharedDir()
-                   && mCurLocation->isLocalDisk()
-                   && fi.isWritable() && fi.isExecutable() && fi.isReadable();
+        return fi.isDir() && !fi.isSymLink() && !fi.isSharedDir()
+            && mCurLocation->isLocalDisk()
+            && fi.isWritable() && fi.isExecutable() && fi.isReadable();
     case IsSharedDirRole:
         return fi.isSharedDir();
 #ifndef DO_NOT_USE_TAG_LIB
@@ -455,11 +440,10 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
         qWarning() << Q_FUNC_INFO << this << "Got an unknown role: " << role;
 #endif
         break;
-    }//switch (role)
+    } //switch (role)
 
     return QVariant();
 }
-
 
 /*!
  * \brief DirModel::setPathWithAuthentication() It is just a QML entry point as setPath is a QML property and cannot be called as a function
@@ -468,15 +452,14 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
  * \param password
  * \param savePassword
  */
-void DirModel::setPathWithAuthentication(const QString &path, const QString &user,
-                                         const QString &password, bool savePassword)
+void DirModel::setPathWithAuthentication(const QString& path, const QString& user,
+    const QString& password, bool savePassword)
 {
     setPath(path, user, password, savePassword);
 }
 
-
-void DirModel::setPath(const QString &pathName, const QString &user, const QString &password,
-                       bool savePassword)
+void DirModel::setPath(const QString& pathName, const QString& user, const QString& password,
+    bool savePassword)
 {
     if (pathName.isEmpty())
         return;
@@ -490,12 +473,11 @@ void DirModel::setPath(const QString &pathName, const QString &user, const QStri
     if (mAwaitingResults) {
         // TODO: handle the case where pathName != our current path, cancel old
         // request, start a new one
-        qDebug() << Q_FUNC_INFO << this << "Ignoring path change request, request already running in" <<
-                 pathName;
+        qDebug() << Q_FUNC_INFO << this << "Ignoring path change request, request already running in" << pathName;
         return;
     }
 
-    Location *location = mLocationFactory->setNewPath(pathName, user, password, savePassword);
+    Location* location = mLocationFactory->setNewPath(pathName, user, password, savePassword);
     if (location == 0) {
         // perhaps a goBack() operation to a folder/location that was removed,
         // in this case we remove that folder/location from the list
@@ -577,35 +559,35 @@ void DirModel::onItemsFetched()
     }
 }
 
-
-bool DirModel::isAllowedPath(const QString &absolutePath) const
+bool DirModel::isAllowedPath(const QString& absolutePath) const
 {
     // A simple fail check to try protect against most obvious accidental usages.
     // This is a private function and should always get an absolute FilePath from caller,
     // but just in case check if there's relational path in there.
     // Example: absoluteFilePath = /home/$USER/Photos/../shouldNotGetHere => fail
     if (absolutePath.contains("/../")) {
-        qWarning() << Q_FUNC_INFO <<
-                   "Possible relational file path provided, only absolute filepaths allowed. Fix calling of this function.";
+        qWarning() << Q_FUNC_INFO << "Possible relational file path provided, only absolute filepaths allowed. Fix calling of this function.";
         return false;
     }
 
-    foreach (const QString &allowedDirectory, m_allowedDirs) {
-        if (absolutePath == allowedDirectory) return true;
+    foreach (const QString& allowedDirectory, m_allowedDirs) {
+        if (absolutePath == allowedDirectory)
+            return true;
         // Returns true for any file/folder inside allowed directory
-        if (absolutePath.startsWith(allowedDirectory + "/")) return true;
+        if (absolutePath.startsWith(allowedDirectory + "/"))
+            return true;
     }
 
     return false;
 }
 
-bool DirModel::allowAccess(const DirItemInfo &fi) const
+bool DirModel::allowAccess(const DirItemInfo& fi) const
 {
     bool allowed = !mOnlyAllowedPaths; // !mOnlyAllowedPaths means any path is allowed
 
     if (!allowed) {
-        allowed = fi.isRemote() ? !fi.needsAuthentication() :           //remote locations
-                  isAllowedPath(fi.absoluteFilePath());//local disk locations
+        allowed = fi.isRemote() ? !fi.needsAuthentication() : //remote locations
+            isAllowedPath(fi.absoluteFilePath()); //local disk locations
     }
     return allowed;
 }
@@ -621,27 +603,27 @@ bool DirModel::allowAccess(const DirItemInfo &fi) const
  */
 bool DirModel::allowCurrentPathAccess() const
 {
-    const DirItemInfo *currentDirInfo = mCurLocation->info();
+    const DirItemInfo* currentDirInfo = mCurLocation->info();
     Q_ASSERT(currentDirInfo);
     return allowAccess(*currentDirInfo);
 }
 
-
-void DirModel::onItemsAdded(const DirItemInfoList &newFiles)
+void DirModel::onItemsAdded(const DirItemInfoList& newFiles)
 {
 #if DEBUG_MESSAGES
     qDebug() << Q_FUNC_INFO << this << "Got new files: " << newFiles.count();
 #endif
 
     if (newFiles.count() > 0) {
-        mDirectoryContents.reserve(newFiles.count()) ;
+        mDirectoryContents.reserve(newFiles.count());
     }
 
-    foreach (const DirItemInfo &fi, newFiles) {
-        if (!allowAccess(fi)) continue;
+    foreach (const DirItemInfo& fi, newFiles) {
+        if (!allowAccess(fi))
+            continue;
 
         bool doAdd = false;
-        foreach (const QString &nameFilter, mNameFilters) {
+        foreach (const QString& nameFilter, mNameFilters) {
             // TODO: using QRegExp for wildcard matching is slow
             QRegExp re(nameFilter, Qt::CaseInsensitive, QRegExp::Wildcard);
             if (re.exactMatch(fi.fileName()) || (fi.isDir() && !mFilterDirectories)) {
@@ -662,7 +644,7 @@ void DirModel::onItemsAdded(const DirItemInfoList &newFiles)
                 }
             }
             // Searching
-            else if (!fi.isDir()) {  // Ignore folders when searching in files
+            else if (!fi.isDir()) { // Ignore folders when searching in files
                 QFile file(fi.absoluteFilePath());
                 if (file.open(QFile::ReadOnly | QFile::Text)) {
                     QTextStream in(&file);
@@ -672,8 +654,7 @@ void DirModel::onItemsAdded(const DirItemInfoList &newFiles)
                     doAdd = text.contains(mSearchString, Qt::CaseInsensitive);
 
                     file.close();
-                }
-                else {
+                } else {
                     qDebug() << "Failed to open file for reading: " << fi.absoluteFilePath();
                 }
             }
@@ -688,7 +669,7 @@ void DirModel::onItemsAdded(const DirItemInfoList &newFiles)
     Q_EMIT countChanged();
 }
 
-void DirModel::rm(const QStringList &paths)
+void DirModel::rm(const QStringList& paths)
 {
     if (!allowCurrentPathAccess()) {
         qDebug() << Q_FUNC_INFO << "Access denied in current path" << mCurrentDir;
@@ -706,14 +687,12 @@ void DirModel::rm(const QStringList &paths)
     }
 }
 
-
-bool DirModel::rename(const QString &oldName, const QString &newName)
+bool DirModel::rename(const QString& oldName, const QString& newName)
 {
     return rename(getIndex(oldName), newName);
 }
 
-
-bool DirModel::rename(int row, const QString &newName)
+bool DirModel::rename(int row, const QString& newName)
 {
 #if DEBUG_MESSAGES
     qDebug() << Q_FUNC_INFO << this << "Renaming " << row << " to " << newName;
@@ -729,7 +708,7 @@ bool DirModel::rename(int row, const QString &newName)
         return false;
     }
 
-    const DirItemInfo &fi = mDirectoryContents.at(row);
+    const DirItemInfo& fi = mDirectoryContents.at(row);
     if (!allowAccess(fi)) {
         qDebug() << Q_FUNC_INFO << "Access denied in" << fi.absoluteFilePath();
         return false;
@@ -746,7 +725,7 @@ bool DirModel::rename(int row, const QString &newName)
         emit(QObject::tr("Rename error"), f.errorString());
 
     } else {
-        bool isSelected =  mDirectoryContents.at(row).isSelected();
+        bool isSelected = mDirectoryContents.at(row).isSelected();
         onItemRemoved(mDirectoryContents.at(row));
         int newRow = addItem(DirItemInfo(QFileInfo(newFullFilename)));
         //keep previous selected state, selection takes care of everything
@@ -756,16 +735,14 @@ bool DirModel::rename(int row, const QString &newName)
     return retval;
 }
 
-
-bool DirModel::mkdir(const QString &newDir)
+bool DirModel::mkdir(const QString& newDir)
 {
     QScopedPointer<LocationItemDir> dir(mCurLocation->newDir(mCurrentDir));
     bool retval = dir->mkdir(newDir);
 
     if (!retval) {
-        const char *errorStr = strerror(errno);
-        qDebug() << Q_FUNC_INFO << this << "Error creating new directory: " << errno << " (" << errorStr <<
-                 ")";
+        const char* errorStr = strerror(errno);
+        qDebug() << Q_FUNC_INFO << this << "Error creating new directory: " << errno << " (" << errorStr << ")";
         emit error(QObject::tr("Error creating new folder"), errorStr);
 
     } else {
@@ -779,7 +756,7 @@ bool DirModel::mkdir(const QString &newDir)
     return retval;
 }
 
-bool DirModel::touch(const QString &newfile)
+bool DirModel::touch(const QString& newfile)
 {
     if (!allowCurrentPathAccess()) {
         qDebug() << Q_FUNC_INFO << "Access denied in current path" << mCurrentDir;
@@ -855,7 +832,7 @@ QStringList DirModel::nameFilters() const
     return mNameFilters;
 }
 
-void DirModel::setNameFilters(const QStringList &nameFilters)
+void DirModel::setNameFilters(const QStringList& nameFilters)
 {
     mNameFilters = nameFilters;
     refresh();
@@ -869,7 +846,7 @@ bool DirModel::awaitingResults() const
 
 QString DirModel::parentPath() const
 {
-    const DirItemInfo *dir = mCurLocation->info();
+    const DirItemInfo* dir = mCurLocation->info();
 
     if (dir->isRoot()) {
         qDebug() << Q_FUNC_INFO << this << "already at root";
@@ -901,20 +878,20 @@ QString DirModel::lastFolderVisited() const
 }
 
 #if defined(REGRESSION_TEST_FOLDERLISTMODEL)
-int DirModel::columnCount(const QModelIndex &parent) const
+int DirModel::columnCount(const QModelIndex& parent) const
 {
     Q_UNUSED(parent);
     return TrackCoverRole - FileNameRole + 1;
 }
 
-QVariant  DirModel::headerData(int section, Qt::Orientation orientation, int role) const
+QVariant DirModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
     if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
         QVariant ret;
         QHash<int, QByteArray> roles = this->roleNames();
         section += FileNameRole;
         if (roles.contains(section)) {
-            QString header =  QString(roles.value(section));
+            QString header = QString(roles.value(section));
             ret = header;
         }
         return ret;
@@ -922,10 +899,10 @@ QVariant  DirModel::headerData(int section, Qt::Orientation orientation, int rol
     return QAbstractItemModel::headerData(section, orientation, role);
 }
 
-ExternalFSWatcher *DirModel::getExternalFSWatcher() const
+ExternalFSWatcher* DirModel::getExternalFSWatcher() const
 {
-    Location *l = mLocationFactory->getDiskLocation();
-    DiskLocation *disk = static_cast<DiskLocation *> (l);
+    Location* l = mLocationFactory->getDiskLocation();
+    DiskLocation* disk = static_cast<DiskLocation*>(l);
     return disk->getExternalFSWatcher();
 }
 #endif
@@ -951,11 +928,10 @@ bool DirModel::cdUp()
     return ret;
 }
 
-
 void DirModel::removeIndex(int row)
 {
     if (IS_VALID_ROW(row)) {
-        const DirItemInfo &fi = mDirectoryContents.at(row);
+        const DirItemInfo& fi = mDirectoryContents.at(row);
         QStringList list(fi.absoluteFilePath());
         this->rm(list);
 
@@ -964,7 +940,7 @@ void DirModel::removeIndex(int row)
     }
 }
 
-void DirModel::removePaths(const QStringList &items)
+void DirModel::removePaths(const QStringList& items)
 {
     this->rm(items);
 }
@@ -972,7 +948,7 @@ void DirModel::removePaths(const QStringList &items)
 void DirModel::copyIndex(int row)
 {
     if (IS_VALID_ROW(row)) {
-        const DirItemInfo &fi = mDirectoryContents.at(row);
+        const DirItemInfo& fi = mDirectoryContents.at(row);
         QStringList list(fi.absoluteFilePath());
         this->copyPaths(list);
 
@@ -981,7 +957,7 @@ void DirModel::copyIndex(int row)
     }
 }
 
-void DirModel::copyPaths(const QStringList &items)
+void DirModel::copyPaths(const QStringList& items)
 {
     mClipboard->copy(items, mCurrentDir);
 }
@@ -989,7 +965,7 @@ void DirModel::copyPaths(const QStringList &items)
 void DirModel::cutIndex(int row)
 {
     if (IS_VALID_ROW(row)) {
-        const DirItemInfo &fi = mDirectoryContents.at(row);
+        const DirItemInfo& fi = mDirectoryContents.at(row);
         QStringList list(fi.absoluteFilePath());
         this->cutPaths(list);
 
@@ -998,7 +974,7 @@ void DirModel::cutIndex(int row)
     }
 }
 
-void DirModel::cutPaths(const QStringList &items)
+void DirModel::cutPaths(const QStringList& items)
 {
     if (!allowCurrentPathAccess()) {
         qDebug() << Q_FUNC_INFO << "Access denied in current path" << mCurrentDir;
@@ -1007,7 +983,6 @@ void DirModel::cutPaths(const QStringList &items)
 
     mClipboard->cut(items, mCurrentDir);
 }
-
 
 void DirModel::paste()
 {
@@ -1052,18 +1027,17 @@ bool DirModel::cdIntoIndex(int row)
  * \param filename
  * \return
  */
-bool DirModel::cdIntoPath(const QString &filename)
+bool DirModel::cdIntoPath(const QString& filename)
 {
     return openPath(filename);
 }
 
-
-bool DirModel::cdIntoItem(const DirItemInfo &fi)
+bool DirModel::cdIntoItem(const DirItemInfo& fi)
 {
     bool ret = false;
 
-    const DirItemInfo *item = &fi;
-    DirItemInfo *created_itemInfo = 0;
+    const DirItemInfo* item = &fi;
+    DirItemInfo* created_itemInfo = 0;
 
     if (fi.isBrowsable()) {
         bool needs_authentication = fi.needsAuthentication();
@@ -1104,13 +1078,12 @@ bool DirModel::cdIntoItem(const DirItemInfo &fi)
     return ret;
 }
 
-
-void DirModel::onItemRemoved(const DirItemInfo &fi)
+void DirModel::onItemRemoved(const DirItemInfo& fi)
 {
     int row = rowOfItem(fi);
 
 #if DEBUG_MESSAGES || DEBUG_EXT_FS_WATCHER
-    qDebug() <<  Q_FUNC_INFO << this
+    qDebug() << Q_FUNC_INFO << this
              << "row" << row
              << "name" << fi.absoluteFilePath()
              << "removed[True|False]:" << (row >= 0);
@@ -1128,8 +1101,7 @@ void DirModel::onItemRemoved(const DirItemInfo &fi)
     }
 }
 
-
-void DirModel::onItemAdded(const DirItemInfo &fi)
+void DirModel::onItemAdded(const DirItemInfo& fi)
 {
     int newRow = addItem(fi);
     emit insertedRow(newRow);
@@ -1145,16 +1117,16 @@ void DirModel::onItemAdded(const DirItemInfo &fi)
  * \return  the index where it was inserted, it can be used in the view
  * \sa insertedRow()
  */
-int DirModel::addItem(const DirItemInfo &fi)
+int DirModel::addItem(const DirItemInfo& fi)
 {
     if (!allowAccess(fi)) {
         return -1;
     }
 
     DirItemInfoList::Iterator it = qLowerBound(mDirectoryContents.begin(), mDirectoryContents.end(),
-                                               fi, mCompareFunction);
+        fi, mCompareFunction);
 
-    int idx =  mDirectoryContents.count();
+    int idx = mDirectoryContents.count();
 
     if (it == mDirectoryContents.end()) {
         beginInsertRows(QModelIndex(), idx, idx);
@@ -1178,14 +1150,14 @@ int DirModel::addItem(const DirItemInfo &fi)
  *
  * \param fi DirItemInfo of the item
  */
-void DirModel::onItemChanged(const DirItemInfo &fi)
+void DirModel::onItemChanged(const DirItemInfo& fi)
 {
     int row = rowOfItem(fi);
 
     if (row >= 0) {
         if (mDirectoryContents.at(row).isSelected()) {
             mSelection->itemGoingToBeReplaced(mDirectoryContents.at(row), fi);
-            DirItemInfo *myFi = const_cast<DirItemInfo *> (&fi);
+            DirItemInfo* myFi = const_cast<DirItemInfo*>(&fi);
             myFi->setSelection(true);
         }
 
@@ -1206,26 +1178,24 @@ void DirModel::cancelAction()
 QString DirModel::fileSize(qint64 size) const
 {
     struct UnitSizes {
-        qint64      bytes;
-        const char *name;
+        qint64 bytes;
+        const char* name;
     };
 
     static UnitSizes m_unitBytes[5] = {
-        { 1,           "Bytes" }
-        , {1024,         "kB"}
-        // got it from http://wiki.answers.com/Q/How_many_bytes_are_in_a_megabyte
-        , {1000 * 1000,  "MB"}
-        , {1000 *  m_unitBytes[2].bytes,   "GB"}
-        , {1000 *  m_unitBytes[3].bytes, "TB"}
+        { 1, "Bytes" }, { 1024, "kB" } // got it from http://wiki.answers.com/Q/How_many_bytes_are_in_a_megabyte
+        ,
+        { 1000 * 1000, "MB" }, { 1000 * m_unitBytes[2].bytes, "GB" }, { 1000 * m_unitBytes[3].bytes, "TB" }
     };
 
     QString ret;
     int unit = sizeof(m_unitBytes) / sizeof(m_unitBytes[0]);
-    while ( unit-- > 1 && size < m_unitBytes[unit].bytes );
+    while (unit-- > 1 && size < m_unitBytes[unit].bytes)
+        ;
 
-    if (unit > 0 ) {
+    if (unit > 0) {
         ret.sprintf("%0.1f %s", (float)size / m_unitBytes[unit].bytes,
-                    m_unitBytes[unit].name);
+            m_unitBytes[unit].name);
 
     } else {
         ret.sprintf("%ld %s", (long int)size, m_unitBytes[0].name);
@@ -1272,7 +1242,7 @@ void DirModel::toggleShowHiddenFiles()
     setShowHiddenFiles(!mShowHiddenFiles);
 }
 
-DirModel::SortBy DirModel::getSortBy()  const
+DirModel::SortBy DirModel::getSortBy() const
 {
     return mSortBy;
 }
@@ -1293,7 +1263,7 @@ DirModel::SortOrder DirModel::getSortOrder() const
 
 void DirModel::setSortOrder(SortOrder order)
 {
-    if ( order != mSortOrder ) {
+    if (order != mSortOrder) {
         mSortOrder = order;
         setCompareAndReorder();
         emit sortOrderChanged();
@@ -1302,13 +1272,13 @@ void DirModel::setSortOrder(SortOrder order)
 
 void DirModel::toggleSortOrder()
 {
-    SortOrder  order = static_cast<SortOrder> (mSortOrder ^ 1);
+    SortOrder order = static_cast<SortOrder>(mSortOrder ^ 1);
     setSortOrder(order);
 }
 
 void DirModel::toggleSortBy()
 {
-    SortBy by = static_cast<SortBy> (mSortBy ^ 1);
+    SortBy by = static_cast<SortBy>(mSortBy ^ 1);
     setSortBy(by);
 }
 
@@ -1321,7 +1291,7 @@ void DirModel::setCompareAndReorder()
 {
     mCompareFunction = availableCompareFunctions[mSortBy][mSortOrder];
 
-    if (mDirectoryContents.count() > 0 && !mAwaitingResults ) {
+    if (mDirectoryContents.count() > 0 && !mAwaitingResults) {
         DirItemInfoList tmpDirectoryContents = mDirectoryContents;
         beginResetModel();
         mDirectoryContents.clear();
@@ -1338,14 +1308,14 @@ int DirModel::getClipboardUrlsCounter() const
     return mClipboard->storedUrlsCounter();
 }
 
-int DirModel::rowOfItem(const DirItemInfo &fi)
+int DirModel::rowOfItem(const DirItemInfo& fi)
 {
     int row = -1;
 
     //to use qBinaryFind() the array needs to be ordered ascending
     if (mCompareFunction == fileCompareAscending) {
         DirItemInfoList::Iterator it = qBinaryFind(mDirectoryContents.begin(), mDirectoryContents.end(),
-                                                   fi, fileCompareExists);
+            fi, fileCompareExists);
 
         if (it != mDirectoryContents.end()) {
             row = it - mDirectoryContents.begin();
@@ -1356,7 +1326,7 @@ int DirModel::rowOfItem(const DirItemInfo &fi)
         int counter = mDirectoryContents.count();
 
         while (counter--) {
-            if ( 0 == QString::localeAwareCompare(fi.absoluteFilePath(), mDirectoryContents.at(counter).absoluteFilePath()) ) {
+            if (0 == QString::localeAwareCompare(fi.absoluteFilePath(), mDirectoryContents.at(counter).absoluteFilePath())) {
                 row = counter;
                 break;
             }
@@ -1366,10 +1336,9 @@ int DirModel::rowOfItem(const DirItemInfo &fi)
     return row;
 }
 
-
 QDir::Filters DirModel::currentDirFilter() const
 {
-    QDir::Filters filter(QDir::AllEntries | QDir::NoDotAndDotDot) ;
+    QDir::Filters filter(QDir::AllEntries | QDir::NoDotAndDotDot);
 
     if (!mShowDirectories) {
         filter &= ~QDir::AllDirs;
@@ -1395,7 +1364,7 @@ QDir::Filters DirModel::currentDirFilter() const
  * \param fi
  * \return A string saying how many items a directory has
  */
-QString DirModel::dirItems(const DirItemInfo &fi) const
+QString DirModel::dirItems(const DirItemInfo& fi) const
 {
     int counter = 0;
     QDir d(fi.absoluteFilePath(), QString(), QDir::NoSort, currentDirFilter());
@@ -1405,7 +1374,7 @@ QString DirModel::dirItems(const DirItemInfo &fi) const
         counter = 0;
     }
 
-    QString ret (QString::number(counter) + QLatin1Char(' '));
+    QString ret(QString::number(counter) + QLatin1Char(' '));
     ret += QObject::tr("items");
     return ret;
 }
@@ -1428,28 +1397,27 @@ bool DirModel::openIndex(int row)
     return ret;
 }
 
-
-bool DirModel::openPath(const QString &filename)
+bool DirModel::openPath(const QString& filename)
 {
     bool ret = false;
     QString myFilename(filename.trimmed());
 
     //first avoid any relative path when is root
-    if ( !(mCurLocation && mCurLocation->isRoot() && myFilename.startsWith(QLatin1String(".."))) ) {
+    if (!(mCurLocation && mCurLocation->isRoot() && myFilename.startsWith(QLatin1String("..")))) {
         if (myFilename == QLatin1String("..") || myFilename == QLatin1String("../")) {
             ret = cdUp();
 
         } else {
-            Location *location = mLocationFactory->setNewPath(myFilename);
+            Location* location = mLocationFactory->setNewPath(myFilename);
             if (location) {
                 mCurLocation = location;
                 setPathFromCurrentLocation();
                 ret = true;
 
             } else {
-                const DirItemInfo *item = mLocationFactory->lastValidFileInfo();
+                const DirItemInfo* item = mLocationFactory->lastValidFileInfo();
                 if (item && item->isFile()) {
-                    ret =  openItem(*item);
+                    ret = openItem(*item);
                 }
             }
         }
@@ -1463,21 +1431,20 @@ bool DirModel::openPath(const QString &filename)
  * \param fi
  * \return  true it could open the item
  */
-bool DirModel::openItem(const DirItemInfo &fi)
+bool DirModel::openItem(const DirItemInfo& fi)
 {
     bool ret = false;
 
     if (fi.isBrowsable()) {
         ret = cdIntoItem(fi);
-
     }
 
     return ret;
 }
 
-void DirModel::onThereAreExternalChanges(const QString &pathModifiedOutside)
+void DirModel::onThereAreExternalChanges(const QString& pathModifiedOutside)
 {
-    if ( IS_FILE_MANAGER_IDLE() ) {
+    if (IS_FILE_MANAGER_IDLE()) {
 
 #if DEBUG_EXT_FS_WATCHER
         qDebug() << "[extFsWatcher]" << QDateTime::currentDateTime().toString("hh:mm:ss.zzz")
@@ -1485,8 +1452,8 @@ void DirModel::onThereAreExternalChanges(const QString &pathModifiedOutside)
 #endif
 
         mCurLocation->fetchExternalChanges(pathModifiedOutside,
-                                           mDirectoryContents,
-                                           currentDirFilter());
+            mDirectoryContents,
+            currentDirFilter());
     }
 
 #if DEBUG_EXT_FS_WATCHER
@@ -1495,17 +1462,16 @@ void DirModel::onThereAreExternalChanges(const QString &pathModifiedOutside)
                  << Q_FUNC_INFO << this << "Busy, nothing to do";
     }
 #endif
-
 }
 
 /*!
  * \brief DirModel::onItemAddedOutsideFm() It receives a  signal saying an item was added by other application
  * \param fi
  */
-void DirModel::onItemAddedOutsideFm(const DirItemInfo &fi)
+void DirModel::onItemAddedOutsideFm(const DirItemInfo& fi)
 {
 #if DEBUG_EXT_FS_WATCHER
-    int before  = rowCount();
+    int before = rowCount();
 #endif
 
     if (IS_FILE_MANAGER_IDLE()) {
@@ -1522,7 +1488,6 @@ void DirModel::onItemAddedOutsideFm(const DirItemInfo &fi)
              << "added" << fi.absoluteFilePath()
              << "counterAfter:" << rowCount();
 #endif
-
 }
 
 /*!
@@ -1532,7 +1497,7 @@ void DirModel::onItemAddedOutsideFm(const DirItemInfo &fi)
  *
  * \param fi
  */
-void DirModel::onItemRemovedOutSideFm(const DirItemInfo &fi)
+void DirModel::onItemRemovedOutSideFm(const DirItemInfo& fi)
 {
     if (IS_FILE_MANAGER_IDLE()) {
 
@@ -1550,7 +1515,7 @@ void DirModel::onItemRemovedOutSideFm(const DirItemInfo &fi)
  *
  * A File or a Dir modified by other applications: size,date, permissions
  */
-void DirModel::onItemChangedOutSideFm(const DirItemInfo &fi)
+void DirModel::onItemChangedOutSideFm(const DirItemInfo& fi)
 {
     if (IS_FILE_MANAGER_IDLE()) {
         onItemChanged(fi);
@@ -1560,10 +1525,8 @@ void DirModel::onItemChangedOutSideFm(const DirItemInfo &fi)
                  << Q_FUNC_INFO << this << "changed" << fi.absoluteFilePath()
                  << "from row" << rowOfItem(fi);
 #endif
-
     }
 }
-
 
 /*!
  * \brief DirModel::onExternalFsWatcherFinihed()
@@ -1574,7 +1537,7 @@ void DirModel::onExternalFsWorkerFinished(int currentDirCounter)
 #if DEBUG_EXT_FS_WATCHER
     qDebug() << "[extFsWatcher]" << QDateTime::currentDateTime().toString("hh:mm:ss.zzz")
              << Q_FUNC_INFO << this
-             << "currentDirCounter:"  << currentDirCounter;
+             << "currentDirCounter:" << currentDirCounter;
 
 #endif
 
@@ -1601,28 +1564,27 @@ void DirModel::setEnabledExternalFSWatcher(bool enable)
     emit enabledExternalFSWatcherChanged(enable);
 }
 
-bool DirModel::existsDir(const QString &folderName) const
+bool DirModel::existsDir(const QString& folderName) const
 {
     DirItemInfo d(setParentIfRelative(folderName));
     return d.exists() && d.isDir();
 }
 
-bool  DirModel::canReadDir(const QString &folderName) const
+bool DirModel::canReadDir(const QString& folderName) const
 {
     DirItemInfo d(setParentIfRelative(folderName));
     return d.isDir() && d.isReadable() && d.isExecutable();
 }
 
-
-bool DirModel::existsFile(const QString &fileName) const
+bool DirModel::existsFile(const QString& fileName) const
 {
     DirItemInfo f(setParentIfRelative(fileName));
     return f.exists() && f.isFile();
 }
 
-bool DirModel::canReadFile(const QString &fileName) const
+bool DirModel::canReadFile(const QString& fileName) const
 {
-    DirItemInfo  f(setParentIfRelative(fileName));
+    DirItemInfo f(setParentIfRelative(fileName));
     return f.isReadable() && f.isFile();
 }
 
@@ -1631,19 +1593,17 @@ QDateTime DirModel::curPathCreatedDate() const
     return mCurLocation->currentInfo()->created();
 }
 
-
 QDateTime DirModel::curPathModifiedDate() const
 {
     return mCurLocation->currentInfo()->lastModified();
 }
-
 
 QDateTime DirModel::curPathAccessedDate() const
 {
     return mCurLocation->currentInfo()->lastRead();
 }
 
-bool  DirModel::curPathIsWritable() const
+bool DirModel::curPathIsWritable() const
 {
     return mCurLocation->currentInfo()->isWritable();
 }
@@ -1684,7 +1644,7 @@ QString DirModel::curPathAccessedDateLocaleShort() const
     return date;
 }
 
-DirItemInfo DirModel::setParentIfRelative(const QString &fileOrDir) const
+DirItemInfo DirModel::setParentIfRelative(const QString& fileOrDir) const
 {
     QScopedPointer<DirItemInfo> myFi(mCurLocation->newItemInfo(fileOrDir));
 
@@ -1708,7 +1668,7 @@ void DirModel::clear()
     endResetModel();
 }
 
-DirSelection *DirModel::selectionObject() const
+DirSelection* DirModel::selectionObject() const
 {
     return mSelection;
 }
@@ -1733,7 +1693,7 @@ void DirModel::componentComplete()
     setPath(mQmlCachePath);
 }
 
-QString DirModel::getIcon(const QString &path) const
+QString DirModel::getIcon(const QString& path) const
 {
     QFileInfo fi(path);
     QMimeType mt = QMimeDatabase().mimeTypeForFile(path);
@@ -1752,35 +1712,33 @@ void DirModel::notifyItemChanged(int row)
     QModelIndex first = index(row, 0);
 
 #if REGRESSION_TEST_FOLDERLISTMODEL
-    QModelIndex last  = index(row, columnCount()); //Table only when testing
+    QModelIndex last = index(row, columnCount()); //Table only when testing
 
 #else
-    QModelIndex last  = first; //QML uses Listview, just one column
+    QModelIndex last = first; //QML uses Listview, just one column
 #endif
 
     emit dataChanged(first, last);
 }
 
-
-int DirModel::getIndex(const QString &name)
+int DirModel::getIndex(const QString& name)
 {
     QFileInfo i(name);
     return rowOfItem(DirItemInfo(i));
 }
 
-
-void DirModel:: moveIndexesToTrash(const QList<int> &items)
+void DirModel::moveIndexesToTrash(const QList<int>& items)
 {
     if (mCurLocation->isLocalDisk()) {
-        const TrashLocation *trashLocation = static_cast<const TrashLocation *>(mLocationFactory->getTrashLocation());
-        ActionPathList  itemsAndTrashPath;
+        const TrashLocation* trashLocation = static_cast<const TrashLocation*>(mLocationFactory->getTrashLocation());
+        ActionPathList itemsAndTrashPath;
 
         int index = 0;
         for (int counter = 0; counter < items.count(); ++counter) {
             index = items.at(counter);
 
             if (IS_VALID_ROW(index)) {
-                const DirItemInfo &it = mDirectoryContents.at(index);
+                const DirItemInfo& it = mDirectoryContents.at(index);
                 itemsAndTrashPath.append(trashLocation->getMovePairPaths(it));
             }
         }
@@ -1791,17 +1749,16 @@ void DirModel:: moveIndexesToTrash(const QList<int> &items)
     }
 }
 
-void DirModel:: moveIndexToTrash(int index)
+void DirModel::moveIndexToTrash(int index)
 {
     QList<int> list;
     list.append(index);
     return moveIndexesToTrash(list);
 }
 
-
 void DirModel::restoreTrash()
 {
-    if ( IS_BROWSING_TRASH_ROOTDIR() ) {
+    if (IS_BROWSING_TRASH_ROOTDIR()) {
         QList<int> allItems;
 
         for (int counter = 0; counter < rowCount(); ++counter) {
@@ -1814,7 +1771,7 @@ void DirModel::restoreTrash()
 
 void DirModel::emptyTrash()
 {
-    if ( IS_BROWSING_TRASH_ROOTDIR() ) {
+    if (IS_BROWSING_TRASH_ROOTDIR()) {
         QStringList allItems;
 
         for (int counter = 0; counter < rowCount(); ++counter) {
@@ -1829,23 +1786,23 @@ void DirModel::emptyTrash()
 
 void DirModel::restoreIndexFromTrash(int index)
 {
-    QList<int>  item;
+    QList<int> item;
     item.append(index);
     restoreIndexesFromTrash(item);
 }
 
-void DirModel::restoreIndexesFromTrash(const QList<int> &items)
+void DirModel::restoreIndexesFromTrash(const QList<int>& items)
 {
-    if ( IS_BROWSING_TRASH_ROOTDIR() ) {
-        TrashLocation *trashLocation = static_cast<TrashLocation *> (mCurLocation);
-        ActionPathList  itemsAndOriginalPaths;
+    if (IS_BROWSING_TRASH_ROOTDIR()) {
+        TrashLocation* trashLocation = static_cast<TrashLocation*>(mCurLocation);
+        ActionPathList itemsAndOriginalPaths;
 
         int index = 0;
         for (int counter = 0; counter < items.count(); ++counter) {
             index = items.at(counter);
 
             if (IS_VALID_ROW(index)) {
-                const DirItemInfo &it = mDirectoryContents.at(index);
+                const DirItemInfo& it = mDirectoryContents.at(index);
                 itemsAndOriginalPaths.append(trashLocation->getRestorePairPaths(it));
             }
         }
@@ -1886,15 +1843,14 @@ bool DirModel::download(int index)
     bool ret = false;
 
     if (IS_VALID_ROW(index)) {
-        QString outputFile(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) +
-                           QDir::separator() + mDirectoryContents.at(index).fileName());
+        QString outputFile(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + QDir::separator() + mDirectoryContents.at(index).fileName());
         ret = downloadAndSaveAs(index, outputFile);
     }
 
     return ret;
 }
 
-bool DirModel::downloadAndSaveAs(int index, const QString &filename)
+bool DirModel::downloadAndSaveAs(int index, const QString& filename)
 {
     bool ret = false;
 
@@ -1917,14 +1873,14 @@ bool DirModel::downloadAsTemporaryFile(int index)
 }
 
 #ifndef DO_NOT_USE_TAG_LIB
-QVariant DirModel::getAudioMetaData(const QFileInfo &fi, int role) const
+QVariant DirModel::getAudioMetaData(const QFileInfo& fi, int role) const
 {
     QVariant empty;
 
     if (!fi.isDir()) {
         TagLib::FileRef f(fi.absoluteFilePath().toStdString().c_str(), true, TagLib::AudioProperties::Fast);
         TagLib::MPEG::File mp3(fi.absoluteFilePath().toStdString().c_str(), true, TagLib::MPEG::Properties::Fast);
-        TagLib::Tag *tag = f.tag();
+        TagLib::Tag* tag = f.tag();
 
         if (tag) {
             TagLib::ID3v2::FrameList list = mp3.ID3v2Tag()->frameListMap()["APIC"];
@@ -1950,15 +1906,15 @@ QVariant DirModel::getAudioMetaData(const QFileInfo &fi, int role) const
                 }
             case TrackCoverRole:
                 if (!list.isEmpty()) {
-                    TagLib::ID3v2::AttachedPictureFrame *Pic = static_cast<TagLib::ID3v2::AttachedPictureFrame *>(list.front());
+                    TagLib::ID3v2::AttachedPictureFrame* Pic = static_cast<TagLib::ID3v2::AttachedPictureFrame*>(list.front());
                     QImage img;
-                    img.loadFromData((const uchar *) Pic->picture().data(), Pic->picture().size());
+                    img.loadFromData((const uchar*)Pic->picture().data(), Pic->picture().size());
                     return img;
                 }
             default:
                 break;
             } //switch
-        }//if (tag)
+        } //if (tag)
     }
 
     return empty;

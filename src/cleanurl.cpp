@@ -23,9 +23,11 @@
 
 #include <QUrl>
 
-CleanUrl::CleanUrl(const QString &urlPath) : m_user(0), m_password(0)
+CleanUrl::CleanUrl(const QString& urlPath)
+    : m_user(0)
+    , m_password(0)
 {
-    QUrl  url(urlPath);
+    QUrl url(urlPath);
 
     if (url.isValid()) {
         QString user = url.userName();
@@ -45,7 +47,6 @@ CleanUrl::CleanUrl(const QString &urlPath) : m_user(0), m_password(0)
     }
 }
 
-
 CleanUrl::~CleanUrl()
 {
     if (m_user) {
@@ -56,7 +57,6 @@ CleanUrl::~CleanUrl()
         delete m_password;
     }
 }
-
 
 bool CleanUrl::hasAuthenticationData() const
 {

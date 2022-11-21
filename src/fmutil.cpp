@@ -21,17 +21,16 @@
 
 #include "fmutil.h"
 
-#include <QIcon>
-#include <QFileInfo>
-#include <QDir>
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
+#include <QIcon>
 
 bool FMUtil::m_triedThemeName = false;
 
 FMUtil::FMUtil()
 {
 }
-
 
 /*!
  * \brief FMUtil::setThemeName() tries to set a theme name in order to get icons
@@ -41,20 +40,20 @@ void FMUtil::setThemeName()
     QString name;
     //set saying we have tried to set ThemeName
     m_triedThemeName = true;
-    QLatin1String  ubuntu_mobileTheme("ubuntu-mobile");
+    QLatin1String ubuntu_mobileTheme("ubuntu-mobile");
     QStringList paths(QIcon::themeSearchPaths());
 #if defined(Q_OS_UNIX)
     if (paths.isEmpty()) {
         paths.append(QLatin1String("/usr/share/icons"));
     }
 #endif
-    foreach (const QString  &dir, paths) {
+    foreach (const QString& dir, paths) {
         QDir D(dir);
         if (D.exists()) {
 #if DEBUG_MESSAGES
             qDebug() << Q_FUNC_INFO << "trying theme on Dir" << D.path();
 #endif
-            QFileInfoList inf =  D.entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot | QDir::System );
+            QFileInfoList inf = D.entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot | QDir::System);
             int counter = inf.count();
             //specific names
             while (counter--) {
@@ -90,24 +89,22 @@ void FMUtil::setThemeName()
     QIcon::setThemeName(name);
 }
 
-
-bool FMUtil::testThemeName(const QString &themeName)
+bool FMUtil::testThemeName(const QString& themeName)
 {
     QMimeDatabase mimeBase;
     QStringList mimesToTest = QStringList()
-                              << "text/plain"
-                              << "inode/directory"
-                              << "application/pdf"
-                              << "application/postscript"
-                              << "application/x-gzip";
+        << "text/plain"
+        << "inode/directory"
+        << "application/pdf"
+        << "application/postscript"
+        << "application/x-gzip";
 
     QIcon::setThemeName(themeName);
     bool hasTheme = true;
     int counter = mimesToTest.count();
-    while (hasTheme  && counter--) {
+    while (hasTheme && counter--) {
         QMimeType mimetype = mimeBase.mimeTypeForName(mimesToTest.at(counter));
-        hasTheme = QIcon::hasThemeIcon( mimetype.iconName() ) ||
-                   QIcon::hasThemeIcon( mimetype.genericIconName() ) ;
+        hasTheme = QIcon::hasThemeIcon(mimetype.iconName()) || QIcon::hasThemeIcon(mimetype.genericIconName());
     }
 #if DEBUG_MESSAGES
     qDebug() << Q_FUNC_INFO << "trying theme name" << themeName << "ret=" << hasTheme;

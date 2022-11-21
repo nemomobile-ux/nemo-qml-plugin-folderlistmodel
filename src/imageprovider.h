@@ -43,27 +43,21 @@
 
 #include <QtGlobal>
 
-#include <QQuickImageProvider>
 #include <QImage>
+#include <QQuickImageProvider>
 
-
-class CoverArtImageProvider : public QQuickImageProvider
-{
+class CoverArtImageProvider : public QQuickImageProvider {
 public:
     explicit CoverArtImageProvider();
 
-    QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize);
-
+    QImage requestImage(const QString& id, QSize* size, const QSize& requestedSize);
 };
 
-class CoverArtFullImageProvider : public QQuickImageProvider
-{
+class CoverArtFullImageProvider : public QQuickImageProvider {
 public:
     explicit CoverArtFullImageProvider();
 
-    QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize);
-
+    QImage requestImage(const QString& id, QSize* size, const QSize& requestedSize);
 };
-
 
 #endif // IMAGEPROVIDER_H

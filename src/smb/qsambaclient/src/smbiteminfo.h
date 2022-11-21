@@ -22,30 +22,29 @@
 #ifndef SMBITEMINFO_H
 #define SMBITEMINFO_H
 
-#include "urliteminfo.h"
 #include "smbobject.h"
+#include "urliteminfo.h"
 
 class QUrl;
 
-class SmbItemInfo : public UrlItemInfo, public SmbObject
-{
+class SmbItemInfo : public UrlItemInfo, public SmbObject {
 public:
     /*!
      * \brief SmbItemInfo
      * \param urlPath  a url
      * \param smb   an instance of \ref SmbUtil that has an authentication callback already set
      */
-    SmbItemInfo(const QString& urlPath, Const_SmbUtil_Ptr  smb  = 0);
+    SmbItemInfo(const QString& urlPath, Const_SmbUtil_Ptr smb = 0);
     SmbItemInfo();
     ~SmbItemInfo();
 
 public:
-    QString          sharePath() const;   
-    virtual void     setFile(const QString &dir, const QString & file);
-    virtual void     setFile(const QString &smb_path);
+    QString sharePath() const;
+    virtual void setFile(const QString& dir, const QString& file);
+    virtual void setFile(const QString& smb_path);
 
-protected:    
-     void            setInfo(const QString &smb_path);
+protected:
+    void setInfo(const QString& smb_path);
 };
 
 #endif // SMBITEMINFO_H

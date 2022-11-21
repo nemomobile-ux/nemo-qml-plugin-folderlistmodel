@@ -47,14 +47,12 @@
 
 Q_GLOBAL_STATIC(IOWorkerThread, ioWorkerThread)
 
-
-Location::Location(int type, QObject *parent)
+Location::Location(int type, QObject* parent)
     : QObject(parent)
     , m_info(0)
     , m_type(type)
     , m_usingExternalWatcher(false)
 {
-
 }
 
 Location::~Location()
@@ -65,30 +63,27 @@ Location::~Location()
     }
 }
 
-
 bool Location::isRoot() const
 {
     return m_info ? m_info->isRoot() : false;
 }
-
 
 bool Location::isWritable() const
 {
     return m_info ? m_info->isWritable() : false;
 }
 
-
 bool Location::isReadable() const
 {
     return m_info ? m_info->isContentReadable() : false;
 }
 
-void Location::setInfoItem(const DirItemInfo &itemInfo)
+void Location::setInfoItem(const DirItemInfo& itemInfo)
 {
-    setInfoItem (new DirItemInfo(itemInfo));
+    setInfoItem(new DirItemInfo(itemInfo));
 }
 
-void Location::setInfoItem(DirItemInfo *itemInfo)
+void Location::setInfoItem(DirItemInfo* itemInfo)
 {
     if (m_info) {
         delete m_info;
@@ -96,38 +91,33 @@ void Location::setInfoItem(DirItemInfo *itemInfo)
     m_info = itemInfo;
 }
 
-
 QString Location::urlPath() const
 {
     return m_info ? m_info->urlPath() : QString();
 }
 
-
 void Location::startWorking()
 {
-
 }
 
 void Location::stopWorking()
 {
-
 }
 
-void Location::stopIORequests() {
+void Location::stopIORequests()
+{
     workerThread()->stop();
 }
 
-
-IOWorkerThread *Location::workerThread() const
+IOWorkerThread* Location::workerThread() const
 {
     return ioWorkerThread();
 }
 
-
 //providing an empty method
-void Location::fetchExternalChanges(const QString &path,
-                                    const DirItemInfoList &list,
-                                    QDir::Filters dirFilter)
+void Location::fetchExternalChanges(const QString& path,
+    const DirItemInfoList& list,
+    QDir::Filters dirFilter)
 {
     Q_UNUSED(path);
     Q_UNUSED(list);
@@ -147,7 +137,6 @@ void Location::setUsingExternalWatcher(bool use)
     m_usingExternalWatcher = false;
 }
 
-
 /*!
  * \brief Location::setAuthentication()
  *
@@ -158,8 +147,8 @@ void Location::setUsingExternalWatcher(bool use)
  * \param user
  * \param password
  */
-void Location::setAuthentication(const QString &user,
-                                 const QString &password)
+void Location::setAuthentication(const QString& user,
+    const QString& password)
 
 {
     Q_UNUSED(user);
@@ -185,7 +174,7 @@ QString Location::currentAuthenticationUser()
  *
  * \return
  */
-QString  Location::currentAuthenticationPassword()
+QString Location::currentAuthenticationPassword()
 {
     return QString();
 }
@@ -199,7 +188,7 @@ QString  Location::currentAuthenticationPassword()
  *    It allows a UI to continuosly show dialogs asking the user to provide User and Password
  *     to authenticate the current URL
  */
-void Location::notifyItemNeedsAuthentication(const DirItemInfo *item)
+void Location::notifyItemNeedsAuthentication(const DirItemInfo* item)
 {
     if (item == 0) {
         item = m_info;
@@ -209,41 +198,33 @@ void Location::notifyItemNeedsAuthentication(const DirItemInfo *item)
     }
 }
 
-
-
-bool Location::useAuthenticationDataIfExists(const DirItemInfo &item)
+bool Location::useAuthenticationDataIfExists(const DirItemInfo& item)
 {
-    NetAuthenticationDataList *authData = NetAuthenticationDataList::getInstance(this);
-    const NetAuthenticationData *auth = authData->get(item.authenticationPath());
+    NetAuthenticationDataList* authData = NetAuthenticationDataList::getInstance(this);
+    const NetAuthenticationData* auth = authData->get(item.authenticationPath());
     bool ret = false;
-    if (auth && !(     auth->user      == currentAuthenticationUser()
-                       &&  auth->password  == currentAuthenticationPassword()
-                 )
-       ) {
+    if (auth && !(auth->user == currentAuthenticationUser() && auth->password == currentAuthenticationPassword())) {
         setAuthentication(auth->user, auth->password);
-        ret =  true;
+        ret = true;
     }
     NetAuthenticationDataList::releaseInstance(this);
     return ret;
 }
 
-
-
 void Location::refreshInfo()
 {
     if (m_info) {
-        DirItemInfo *item = newItemInfo(m_info->absoluteFilePath());
+        DirItemInfo* item = newItemInfo(m_info->absoluteFilePath());
         delete m_info;
         m_info = item;
     }
 }
 
-
 bool Location::becomeParent()
 {
     bool ret = false;
     if (m_info && !m_info->isRoot()) {
-        DirItemInfo *other = newItemInfo(m_info->absolutePath());
+        DirItemInfo* other = newItemInfo(m_info->absolutePath());
         if (other->isValid()) {
             delete m_info;
             m_info = other;
@@ -255,19 +236,17 @@ bool Location::becomeParent()
     return ret;
 }
 
-
-DirItemInfo *Location::validateUrlPath(const QString &uPath)
+DirItemInfo* Location::validateUrlPath(const QString& uPath)
 {
     QString myPath(uPath);
-    DirItemInfo *item = newItemInfo(myPath);
+    DirItemInfo* item = newItemInfo(myPath);
     if (item->isRelative() && m_info) {
         item->setFile(m_info->urlPath(), uPath);
-        myPath  =  item->urlPath();
+        myPath = item->urlPath();
     }
 
 #if DEBUG_MESSAGES
-    qDebug() << Q_FUNC_INFO << "path:" << myPath << "needsAuthentication:" <<
-             item->needsAuthentication();
+    qDebug() << Q_FUNC_INFO << "path:" << myPath << "needsAuthentication:" << item->needsAuthentication();
 #endif
 
     // the isContentReadable() is not checked here
@@ -279,18 +258,17 @@ DirItemInfo *Location::validateUrlPath(const QString &uPath)
     return item;
 }
 
-
 void Location::fetchItems(QDir::Filters dirFilter, bool recursive)
 {
     //it should never happen here
     if (m_info->needsAuthentication()) {
         emit needsAuthentication(currentAuthenticationUser(), m_info->absoluteFilePath());
     } else {
-        DirListWorker *dlw  = newListWorker(m_info->absoluteFilePath(), dirFilter, recursive);
-        connect(dlw,  SIGNAL(itemsAdded(DirItemInfoList)),
-                this, SIGNAL(itemsAdded(DirItemInfoList)));
-        connect(dlw,  SIGNAL(workerFinished()),
-                this,     SIGNAL(itemsFetched()));
+        DirListWorker* dlw = newListWorker(m_info->absoluteFilePath(), dirFilter, recursive);
+        connect(dlw, SIGNAL(itemsAdded(DirItemInfoList)),
+            this, SIGNAL(itemsAdded(DirItemInfoList)));
+        connect(dlw, SIGNAL(workerFinished()),
+            this, SIGNAL(itemsFetched()));
         workerThread()->addRequest(dlw);
     }
 }
@@ -298,19 +276,18 @@ void Location::fetchItems(QDir::Filters dirFilter, bool recursive)
 /*
  *   Each Location should have its implementation if it is possible
  */
-bool Location::isThereDiskSpace(const QString &pathname, qint64 requiredSize)
+bool Location::isThereDiskSpace(const QString& pathname, qint64 requiredSize)
 {
     Q_UNUSED(pathname);
     Q_UNUSED(requiredSize);
     return true;
 }
 
-
 /*!
  * \brief Location::currentInfo()
  * \return  the updated information about the current path
  */
-const DirItemInfo *Location::currentInfo()
+const DirItemInfo* Location::currentInfo()
 {
     if (m_info == 0) {
         m_info = new DirItemInfo();

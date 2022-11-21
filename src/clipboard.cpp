@@ -37,24 +37,22 @@
 #include "clipboard.h"
 #include "locationurl.h"
 
-#include <QClipboard>
 #include <QApplication>
+#include <QClipboard>
+#include <QDebug>
 #include <QDir>
 #include <QFileInfo>
-#include <QDebug>
 
-static  QLatin1String GNOME_COPIED_MIME_TYPE  ("x-special/gnome-copied-files");
-static  QLatin1String KDE_CUT_MIME_TYPE       ("application/x-kde-cutselection");
-
+static QLatin1String GNOME_COPIED_MIME_TYPE("x-special/gnome-copied-files");
+static QLatin1String KDE_CUT_MIME_TYPE("application/x-kde-cutselection");
 
 int DirModelMimeData::m_instances = 0;
-DirModelMimeData  *DirModelMimeData::m_globalMimeData = 0;
+DirModelMimeData* DirModelMimeData::m_globalMimeData = 0;
 
-
-bool DirModelMimeData::hasFormat ( const QString &mimeType ) const
+bool DirModelMimeData::hasFormat(const QString& mimeType) const
 {
     bool ret = false;
-    if (  mimeType == KDE_CUT_MIME_TYPE  ) {
+    if (mimeType == KDE_CUT_MIME_TYPE) {
         ret = true;
     } else {
         ret = m_formats.contains(mimeType);
@@ -65,8 +63,8 @@ bool DirModelMimeData::hasFormat ( const QString &mimeType ) const
 /*!
  * \brief DirModelMimeData::DirModelMimeData
  */
-DirModelMimeData::DirModelMimeData() :
-    QMimeData()
+DirModelMimeData::DirModelMimeData()
+    : QMimeData()
     , m_appMime(0)
 {
     m_formats.append("text/uri-list");
@@ -90,12 +88,12 @@ DirModelMimeData::~DirModelMimeData()
     --m_instances;
 
 #if DEBUG_MESSAGES
-    qDebug() << Q_FUNC_INFO << this  << "instances" << m_instances
+    qDebug() << Q_FUNC_INFO << this << "instances" << m_instances
              << "m_globalMimeData" << m_globalMimeData;
 #endif
 
     if (m_instances == 1 && m_globalMimeData) {
-        DirModelMimeData *tmp = m_globalMimeData;
+        DirModelMimeData* tmp = m_globalMimeData;
         m_globalMimeData = 0;
         delete tmp;
     }
@@ -107,13 +105,13 @@ DirModelMimeData::~DirModelMimeData()
  * \param operation
  * \return
  */
-QList<QUrl> DirModelMimeData::gnomeUrls(const QMimeData *mime, ClipboardOperation &operation)
+QList<QUrl> DirModelMimeData::gnomeUrls(const QMimeData* mime, ClipboardOperation& operation)
 {
-    QList<QUrl>  urls;
+    QList<QUrl> urls;
 
     if (mime->hasFormat(GNOME_COPIED_MIME_TYPE)) {
-        QByteArray  bytes = mime->data(GNOME_COPIED_MIME_TYPE);
-        QList<QString>  d = QString(bytes).split(QLatin1String("\n"), QString::SkipEmptyParts);
+        QByteArray bytes = mime->data(GNOME_COPIED_MIME_TYPE);
+        QList<QString> d = QString(bytes).split(QLatin1String("\n"), QString::SkipEmptyParts);
         operation = ClipboardCopy;
 
         if (d.count() > 0) {
@@ -148,9 +146,9 @@ ClipboardOperation DirModelMimeData::clipBoardOperation()
 
             int f = formats.count();
             while (f--) {
-                const QString &mi = formats.at(f);
+                const QString& mi = formats.at(f);
 
-                if (mi.startsWith(QLatin1String("application/x-kde")) ) {
+                if (mi.startsWith(QLatin1String("application/x-kde"))) {
                     if (mi.contains(QLatin1String("cut"))) {
                         op = ClipboardCut;
                         break;
@@ -176,14 +174,14 @@ ClipboardOperation DirModelMimeData::clipBoardOperation()
  * \param isCut
  * \return who is owner of clipboard data
  */
-DirModelMimeData::ClipBoardDataOwner DirModelMimeData::setIntoClipboard(const QStringList &files, const QString &path, ClipboardOperation operation)
+DirModelMimeData::ClipBoardDataOwner DirModelMimeData::setIntoClipboard(const QStringList& files, const QString& path, ClipboardOperation operation)
 {
-    DirModelMimeData::ClipBoardDataOwner  ret = Nobody;
-    QClipboard *clipboard = QApplication::clipboard();
+    DirModelMimeData::ClipBoardDataOwner ret = Nobody;
+    QClipboard* clipboard = QApplication::clipboard();
 
     if (clipboard) {
         ret = Application;
-        DirModelMimeData *mime = m_globalMimeData ? m_globalMimeData : new DirModelMimeData();
+        DirModelMimeData* mime = m_globalMimeData ? m_globalMimeData : new DirModelMimeData();
 
         if (mime->fillClipboard(files, path, operation)) {
             static bool firstTime = true;
@@ -219,7 +217,7 @@ DirModelMimeData::ClipBoardDataOwner DirModelMimeData::setIntoClipboard(const QS
     return ret;
 }
 
-bool DirModelMimeData::fillClipboard(const QStringList &files, const QString &path, ClipboardOperation operation)
+bool DirModelMimeData::fillClipboard(const QStringList& files, const QString& path, ClipboardOperation operation)
 {
     int index = m_formats.indexOf(KDE_CUT_MIME_TYPE);
 
@@ -244,7 +242,7 @@ bool DirModelMimeData::fillClipboard(const QStringList &files, const QString &pa
 
         if (LocationUrl::isSupportedUrl(item)) {
             m_urls.append(item);
-            m_gnomeData += QLatin1Char('\n') + item.toEncoded() ;
+            m_gnomeData += QLatin1Char('\n') + item.toEncoded();
         }
     }
 
@@ -261,10 +259,10 @@ bool DirModelMimeData::fillClipboard(const QStringList &files, const QString &pa
  * \brief DirModelMimeData::clipboardMimeData
  * \return
  */
-const QMimeData *DirModelMimeData::clipboardMimeData()
+const QMimeData* DirModelMimeData::clipboardMimeData()
 {
-    const QMimeData *ret = 0;
-    QClipboard *clipboard = QApplication::clipboard();
+    const QMimeData* ret = 0;
+    QClipboard* clipboard = QApplication::clipboard();
 
     if (m_globalMimeData) {
         ret = m_globalMimeData;
@@ -286,7 +284,7 @@ const QMimeData *DirModelMimeData::clipboardMimeData()
  * \brief DirModelMimeData::storedUrls
  * \return the list of Urls stored in the Clipboard
  */
-QStringList DirModelMimeData::storedUrls(ClipboardOperation &operation)
+QStringList DirModelMimeData::storedUrls(ClipboardOperation& operation)
 {
     m_appMime = clipboardMimeData();
     QStringList paths;
@@ -296,7 +294,7 @@ QStringList DirModelMimeData::storedUrls(ClipboardOperation &operation)
         QList<QUrl> urls;
 
         if (m_appMime->hasUrls()) {
-            urls =  m_appMime->urls();
+            urls = m_appMime->urls();
             operation = clipBoardOperation();
 
         } else {
@@ -328,7 +326,7 @@ QStringList DirModelMimeData::storedUrls(ClipboardOperation &operation)
  * \param path
  * \return true if clipboard has content and it matches data previously stored
  */
-bool DirModelMimeData::testClipboardContent(const QStringList &files, const QString &path)
+bool DirModelMimeData::testClipboardContent(const QStringList& files, const QString& path)
 {
     bool ret = false;
     ClipboardOperation tmpOperation;
@@ -351,7 +349,7 @@ bool DirModelMimeData::testClipboardContent(const QStringList &files, const QStr
  * \param path
  * \return the list itself
  */
-QStringList DirModelMimeData::makeFullPath(const QStringList &files, const QString &path)
+QStringList DirModelMimeData::makeFullPath(const QStringList& files, const QString& path)
 {
     QStringList fullPathnameList;
 
@@ -370,23 +368,20 @@ QStringList DirModelMimeData::makeFullPath(const QStringList &files, const QStri
     return fullPathnameList;
 }
 
-
 //===========================================================================
 //
 //===========================================================================
 
-
-Clipboard::Clipboard(QObject *parent):
-    QObject(parent)
-    , m_mimeData ( new DirModelMimeData() )
+Clipboard::Clipboard(QObject* parent)
+    : QObject(parent)
+    , m_mimeData(new DirModelMimeData())
     , m_clipboardModifiedByOther(false)
 {
-    QClipboard *clipboard = QApplication::clipboard();
+    QClipboard* clipboard = QApplication::clipboard();
 
-    connect(clipboard, SIGNAL(dataChanged()), this,    SIGNAL(clipboardChanged()));
-    connect(clipboard, SIGNAL(dataChanged()), this,    SLOT(onClipboardChanged()));
+    connect(clipboard, SIGNAL(dataChanged()), this, SIGNAL(clipboardChanged()));
+    connect(clipboard, SIGNAL(dataChanged()), this, SLOT(onClipboardChanged()));
 }
-
 
 Clipboard::~Clipboard()
 {
@@ -412,7 +407,7 @@ void Clipboard::onClipboardChanged()
  *  It is expected that QClipboard class emits the dataChanged() signal when a new content is set into it,
  *  if it does we caught that signal in \ref clipboardHasChanged() which sets \ref m_clipboardModifiedByOther to true.
  */
-void  Clipboard::storeOnClipboard(const QStringList &names, ClipboardOperation op, const QString &curPath)
+void Clipboard::storeOnClipboard(const QStringList& names, ClipboardOperation op, const QString& curPath)
 {
 #if DEBUG_MESSAGES
     qDebug() << Q_FUNC_INFO << names << "ClipboardOperation" << op;
@@ -431,7 +426,7 @@ void  Clipboard::storeOnClipboard(const QStringList &names, ClipboardOperation o
  * \brief Clipboard::copy
  * \param pathnames
  */
-void Clipboard::copy(const QStringList &names, const QString &path)
+void Clipboard::copy(const QStringList& names, const QString& path)
 {
     storeOnClipboard(names, ClipboardCopy, path);
 }
@@ -440,7 +435,7 @@ void Clipboard::copy(const QStringList &names, const QString &path)
  * \brief Clipboard::cut
  * \param pathnames
  */
-void Clipboard::cut(const QStringList &names, const QString &path)
+void Clipboard::cut(const QStringList& names, const QString& path)
 {
     storeOnClipboard(names, ClipboardCut, path);
 }
@@ -460,7 +455,7 @@ int Clipboard::storedUrlsCounter()
  * \param operation
  * \return
  */
-QStringList Clipboard::paste(ClipboardOperation &operation)
+QStringList Clipboard::paste(ClipboardOperation& operation)
 {
     QStringList items = m_mimeData->storedUrls(operation);
 
@@ -479,7 +474,7 @@ void Clipboard::clear()
 {
     qDebug() << Q_FUNC_INFO << "Clearing clipboard";
 
-    QClipboard *clipboard = QApplication::clipboard();
+    QClipboard* clipboard = QApplication::clipboard();
 
     if (clipboard) {
 
