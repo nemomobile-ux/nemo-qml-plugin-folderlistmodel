@@ -44,6 +44,7 @@ SOURCES += cleanurl.cpp \
 
 HEADERS += cleanurl.h \
            clipboard.h \
+           diritemabstractlistmodel.h \
            diriteminfo.h \
            dirmodel.h \
            dirselection.h \
@@ -65,4 +66,15 @@ HEADERS += cleanurl.h \
            networklocation.h \
            plugin.h \
            urliteminfo.h
+
+
+SOURCES += trash/qtrashdir.cpp \
+           trash/trashiteminfo.cpp \
+           trash/qtrashutilinfo.cpp \
+           trash/trashlocation.cpp
+
+HEADERS += trash/qtrashdir.h \
+           trash/trashiteminfo.h \
+           trash/qtrashutilinfo.h \
+           trash/trashlocation.h
 
