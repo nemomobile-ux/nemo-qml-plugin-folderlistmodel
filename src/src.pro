@@ -15,8 +15,7 @@ INSTALLS += qmldir
 
 INCLUDEPATH  += trash disk
 
-SOURCES += cleanurl.cpp \
-           clipboard.cpp \
+SOURCES += clipboard.cpp \
            diriteminfo.cpp \
            dirmodel.cpp \
            dirselection.cpp \
@@ -38,8 +37,7 @@ SOURCES += cleanurl.cpp \
            plugin.cpp \
            urliteminfo.cpp
 
-HEADERS += cleanurl.h \
-           clipboard.h \
+HEADERS += clipboard.h \
            diritemabstractlistmodel.h \
            diriteminfo.h \
            dirmodel.h \

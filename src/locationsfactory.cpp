@@ -20,7 +20,6 @@
  */
 
 #include "locationsfactory.h"
-#include "cleanurl.h"
 #include "diriteminfo.h"
 #include "disklocation.h"
 #include "location.h"
@@ -89,9 +88,8 @@ Location* LocationsFactory::parse(const QString& uPath)
 Location* LocationsFactory::setNewPath(const QString& uPath)
 {
     storeValidFileInfo(0);
-    CleanUrl url(uPath);
 
-    Location* location = parse(url.cleanUrl());
+    Location* location = parse(uPath);
     if (location) {
         DirItemInfo* item = validateCurrentUrl(location);
         if (item) {
