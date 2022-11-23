@@ -13,7 +13,7 @@ qmldir.files += $$_PRO_FILE_PWD_/qmldir
 INSTALLS += target
 INSTALLS += qmldir
 
-INCLUDEPATH  += trash disk net
+INCLUDEPATH  += trash disk
 
 SOURCES += cleanurl.cpp \
            clipboard.cpp \
@@ -24,7 +24,6 @@ SOURCES += cleanurl.cpp \
            filecompare.cpp \
            filesystemaction.cpp \
            fmutil.cpp \
-           imageprovider.cpp \
            iorequest.cpp \
            iorequestworker.cpp \
            ioworkerthread.cpp \
@@ -49,7 +48,6 @@ HEADERS += cleanurl.h \
            filecompare.h \
            filesystemaction.h \
            fmutil.h \
-           imageprovider.h \
            iorequest.h \
            iorequestworker.h \
            ioworkerthread.h \
@@ -83,9 +81,3 @@ HEADERS += disk/disklocation.h \
            disk/disklocationitemdiriterator.h \
            disk/disklocationitemfile.h \
            disk/disklocationitemdir.h
-
-SOURCES += net/netutil.cpp \
-           net/netauthenticationdata.cpp
-
-HEADERS += net/netutil.h  \
-           net/netauthenticationdata.h

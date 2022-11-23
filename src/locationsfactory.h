@@ -89,10 +89,7 @@ public:
      *
      *  \sa \ref parse() \ref location()
      */
-    Location* setNewPath(const QString& urlPath,
-        const QString& user = QString(),
-        const QString& password = QString(),
-        bool savePassword = false);
+    Location* setNewPath(const QString& urlPath);
 
     /*!
      * \brief location()
@@ -160,7 +157,7 @@ private:
      *
      * \return new Item validated (authenticated when remote authentication is required), otherwise NULL
      */
-    DirItemInfo* validateCurrentUrl(Location* location, const NetAuthenticationData&);
+    DirItemInfo* validateCurrentUrl(Location* location);
 
     /*!
      * \brief addLocation() just appends the location in the list \ref m_locations and connect signals
@@ -179,8 +176,6 @@ private:
     QList<Location*> m_locations;
     QString m_tmpPath;
     DirItemInfo* m_lastValidFileInfo;
-    NetAuthenticationDataList* m_authDataStore;
-    bool m_lastUrlNeedsAuthentication;
 
 #if defined(REGRESSION_TEST_FOLDERLISTMODEL)
     friend class TestDirModel;

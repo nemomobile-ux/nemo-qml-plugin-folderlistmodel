@@ -41,7 +41,6 @@
 
 #include "location.h"
 #include "ioworkerthread.h"
-#include "netauthenticationdata.h"
 
 #include <QDebug>
 
@@ -137,80 +136,6 @@ void Location::setUsingExternalWatcher(bool use)
     m_usingExternalWatcher = false;
 }
 
-/*!
- * \brief Location::setAuthentication()
- *
- * Default implementation does nothing as local disk does not need it
- *
- * Network Locations need to reimplement this
- *
- * \param user
- * \param password
- */
-void Location::setAuthentication(const QString& user,
-    const QString& password)
-
-{
-    Q_UNUSED(user);
-    Q_UNUSED(password);
-}
-
-/*!
- * \brief Location::currentAuthenticationUser()
- *
- * Default implementation returns current user
- *
- * \return
- */
-QString Location::currentAuthenticationUser()
-{
-    return NetAuthenticationData::currentUser();
-}
-
-/*!
- * \brief Location::currentAuthenticationPassword()
- *
- * Default implementation returns empty string
- *
- * \return
- */
-QString Location::currentAuthenticationPassword()
-{
-    return QString();
-}
-
-/*!
- * \brief Location::notifyItemNeedsAuthentication()
- * \param item
- *
- * \note
- *    The connection between Location objects and the \class DirModel is Qt::QueuedConnection
- *    It allows a UI to continuosly show dialogs asking the user to provide User and Password
- *     to authenticate the current URL
- */
-void Location::notifyItemNeedsAuthentication(const DirItemInfo* item)
-{
-    if (item == 0) {
-        item = m_info;
-    }
-    if (item != 0) {
-        emit needsAuthentication(currentAuthenticationUser(), item->urlPath());
-    }
-}
-
-bool Location::useAuthenticationDataIfExists(const DirItemInfo& item)
-{
-    NetAuthenticationDataList* authData = NetAuthenticationDataList::getInstance(this);
-    const NetAuthenticationData* auth = authData->get(item.authenticationPath());
-    bool ret = false;
-    if (auth && !(auth->user == currentAuthenticationUser() && auth->password == currentAuthenticationPassword())) {
-        setAuthentication(auth->user, auth->password);
-        ret = true;
-    }
-    NetAuthenticationDataList::releaseInstance(this);
-    return ret;
-}
-
 void Location::refreshInfo()
 {
     if (m_info) {
@@ -245,10 +170,6 @@ DirItemInfo* Location::validateUrlPath(const QString& uPath)
         myPath = item->urlPath();
     }
 
-#if DEBUG_MESSAGES
-    qDebug() << Q_FUNC_INFO << "path:" << myPath << "needsAuthentication:" << item->needsAuthentication();
-#endif
-
     // the isContentReadable() is not checked here
     // because it will be false when authentication is required
     if (!item->isValid() || !item->exists()) {
@@ -260,17 +181,12 @@ DirItemInfo* Location::validateUrlPath(const QString& uPath)
 
 void Location::fetchItems(QDir::Filters dirFilter, bool recursive)
 {
-    //it should never happen here
-    if (m_info->needsAuthentication()) {
-        emit needsAuthentication(currentAuthenticationUser(), m_info->absoluteFilePath());
-    } else {
-        DirListWorker* dlw = newListWorker(m_info->absoluteFilePath(), dirFilter, recursive);
-        connect(dlw, SIGNAL(itemsAdded(DirItemInfoList)),
-            this, SIGNAL(itemsAdded(DirItemInfoList)));
-        connect(dlw, SIGNAL(workerFinished()),
-            this, SIGNAL(itemsFetched()));
-        workerThread()->addRequest(dlw);
-    }
+    DirListWorker* dlw = newListWorker(m_info->absoluteFilePath(), dirFilter, recursive);
+    connect(dlw, SIGNAL(itemsAdded(DirItemInfoList)),
+        this, SIGNAL(itemsAdded(DirItemInfoList)));
+    connect(dlw, SIGNAL(workerFinished()),
+        this, SIGNAL(itemsFetched()));
+    workerThread()->addRequest(dlw);
 }
 
 /*

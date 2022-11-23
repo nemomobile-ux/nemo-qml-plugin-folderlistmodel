@@ -316,11 +316,6 @@ bool FileSystemAction::populateEntry(Action* action, ActionEntry* entry)
             info->absoluteFilePath() + QObject::tr(" does not exist"));
         return false;
     }
-    if (info->needsAuthentication()) {
-        emit error(QObject::tr("Cannot access File or Directory"),
-            info->absoluteFilePath() + QObject::tr(" it needs Authentication"));
-        return false;
-    }
     //action->type is top level for all items, entry->type drives item behaviour
     switch (action->type) {
     case ActionDownload:
@@ -1436,7 +1431,7 @@ bool FileSystemAction::downloadAndSaveAs(const DirItemInfo& remoteFile, const QS
 bool FileSystemAction::createAndProcessDownloadAction(ActionType a, const DirItemInfo& remoteFile,
     const QString& fileName)
 {
-    bool ret = remoteFile.isRemote() && remoteFile.isFile() && remoteFile.exists();
+    bool ret = remoteFile.isFile() && remoteFile.exists();
     if (ret) { //it can be empty
         //check if there is enough space to download the file
         if (!m_locationsFactory->getDiskLocation()->isThereDiskSpace(fileName, remoteFile.size())) {

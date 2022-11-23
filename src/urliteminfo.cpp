@@ -54,7 +54,6 @@ void UrlItemInfo::setRoot(const QString& urlPath)
     d_ptr->_isExecutable = true;
     d_ptr->_exists = true;
     d_ptr->_isAbsolute = true;
-    d_ptr->_isRemote = true;
     d_ptr->_fileName.clear();
     d_ptr->_path = urlPath;
     d_ptr->_normalizedPath = d_ptr->_path;
@@ -71,7 +70,6 @@ void UrlItemInfo::init(const QString& urlPath)
 {
     d_ptr->_isValid = true;
     d_ptr->_isAbsolute = true;
-    d_ptr->_isRemote = true;
 
     //veryfy if the item is a host
     verifyHost(urlPath);

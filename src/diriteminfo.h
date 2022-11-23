@@ -61,12 +61,6 @@ public:
      */
     virtual bool isLocal() const;
 
-    /*!
-     * \brief isRemote()
-     * \return true if the file is in any remote host, mounted File Sharing is considered as Local
-     */
-    virtual bool isRemote() const;
-
     QFileInfo diskFileInfo() const;
 
     inline void swap(DirItemInfo& other) { qSwap(d_ptr, other.d_ptr); }
@@ -101,7 +95,6 @@ public:
     virtual QDateTime lastRead() const;
     virtual QMimeType mimeType() const;
     virtual bool isBrowsable() const;
-    virtual bool needsAuthentication() const;
     virtual QString authenticationPath() const;
     virtual void setFile(const QString& dir, const QString& file);
     virtual void setFile(const QString& fullname);
@@ -134,7 +127,6 @@ public:
 public:
     bool _isValid : 1;
     bool _isLocal : 1;
-    bool _isRemote : 1;
     bool _isSelected : 1;
     bool _isAbsolute : 1;
     bool _exists : 1;
@@ -145,7 +137,6 @@ public:
     bool _isReadable : 1;
     bool _isWritable : 1;
     bool _isExecutable : 1;
-    bool _needsAuthentication : 1; //!< the url may require authentication do access
 
     QFile::Permissions _permissions;
     qint64 _size;

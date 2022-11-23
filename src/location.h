@@ -82,12 +82,9 @@ signals:
     void extWatcherItemChanged(const DirItemInfo&);
     void extWatcherItemAdded(const DirItemInfo&);
     void extWatcherChangesFetched(int);
-    void needsAuthentication(const QString& user, const QString& urlPath);
 
 public slots:
     virtual void setUsingExternalWatcher(bool use);
-    virtual void setAuthentication(const QString& user,
-        const QString& password);
 
 public: //pure functions
     /*!
@@ -253,13 +250,8 @@ public: //virtual
     virtual void startWorking();
     virtual void stopWorking();
     virtual void stopIORequests();
-    virtual QString currentAuthenticationUser();
-    virtual QString currentAuthenticationPassword();
 
 public: //non virtual
-    void notifyItemNeedsAuthentication(const DirItemInfo* item = 0);
-    bool useAuthenticationDataIfExists(const DirItemInfo& item);
-
     inline const DirItemInfo* info() const
     {
         return m_info;

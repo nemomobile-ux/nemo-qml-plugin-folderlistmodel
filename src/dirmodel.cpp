@@ -39,7 +39,6 @@
 #include "locationitemdir.h"
 #include "locationsfactory.h"
 #include "locationurl.h"
-#include "netauthenticationdata.h"
 #include "trashlocation.h"
 
 #ifndef DO_NOT_USE_TAG_LIB
@@ -114,8 +113,6 @@ DirModel::DirModel(QObject* parent)
     , mCompareFunction(0)
     , mExtFSWatcher(false)
     , mClipboard(new Clipboard(this))
-    // create global Authentication Data before mLocationFactory
-    , mAuthData(NetAuthenticationDataList::getInstance(this))
     , mLocationFactory(new LocationsFactory(this))
     , mCurLocation(0)
     , m_fsAction(new FileSystemAction(mLocationFactory, this))
@@ -182,9 +179,6 @@ DirModel::DirModel(QObject* parent)
         connect(l, SIGNAL(extWatcherPathChanged(QString)),
             this, SLOT(onThereAreExternalChanges(QString)));
 
-        connect(l, SIGNAL(needsAuthentication(QString, QString)),
-            this, SIGNAL(needsAuthentication(QString, QString)), Qt::QueuedConnection);
-
         connect(this, SIGNAL(enabledExternalFSWatcherChanged(bool)),
             l, SLOT(setUsingExternalWatcher(bool)));
     }
@@ -192,8 +186,6 @@ DirModel::DirModel(QObject* parent)
 
 DirModel::~DirModel()
 {
-    // release global Authentication Data
-    NetAuthenticationDataList::releaseInstance(this);
 }
 
 QHash<int, QByteArray> DirModel::roleNames() const
@@ -220,9 +212,7 @@ QHash<int, QByteArray> DirModel::buildRoleNames() const
     roles.insert(MimeTypeRole, QByteArray("mimeType"));
     roles.insert(MimeTypeDescriptionRole, QByteArray("mimeTypeDescription"));
     roles.insert(IsDirRole, QByteArray("isDir"));
-    roles.insert(IsRemoteRole, QByteArray("isRemote"));
     roles.insert(IsLocalRole, QByteArray("isLocal"));
-    roles.insert(NeedsAuthenticationRole, QByteArray("needsAuthentication"));
     roles.insert(IsSharingAllowedRole, QByteArray("isSharingAllowed"));
     roles.insert(IsBrowsableRole, QByteArray("isBrowsable"));
     roles.insert(IsFileRole, QByteArray("isFile"));
@@ -391,12 +381,8 @@ QVariant DirModel::data(const QModelIndex& index, int role) const
         return fi.isExecutable();
     case IsSelectedRole:
         return fi.isSelected();
-    case IsRemoteRole:
-        return fi.isRemote();
     case IsLocalRole:
         return fi.isLocal();
-    case NeedsAuthenticationRole:
-        return fi.needsAuthentication();
     case IsBrowsableRole:
         return fi.isBrowsable();
     case IsSharingAllowedRole:
@@ -429,21 +415,7 @@ QVariant DirModel::data(const QModelIndex& index, int role) const
     return QVariant();
 }
 
-/*!
- * \brief DirModel::setPathWithAuthentication() It is just a QML entry point as setPath is a QML property and cannot be called as a function
- * \param path
- * \param user
- * \param password
- * \param savePassword
- */
-void DirModel::setPathWithAuthentication(const QString& path, const QString& user,
-    const QString& password, bool savePassword)
-{
-    setPath(path, user, password, savePassword);
-}
-
-void DirModel::setPath(const QString& pathName, const QString& user, const QString& password,
-    bool savePassword)
+void DirModel::setPath(const QString& pathName)
 {
     if (pathName.isEmpty()) {
         qWarning() << "pathName is empty";
@@ -463,7 +435,7 @@ void DirModel::setPath(const QString& pathName, const QString& user, const QStri
         return;
     }
 
-    Location* location = mLocationFactory->setNewPath(pathName, user, password, savePassword);
+    Location* location = mLocationFactory->setNewPath(pathName);
     if (location == 0) {
         // perhaps a goBack() operation to a folder/location that was removed,
         // in this case we remove that folder/location from the list
@@ -573,8 +545,7 @@ bool DirModel::allowAccess(const DirItemInfo& fi) const
     bool allowed = !mOnlyAllowedPaths; // !mOnlyAllowedPaths means any path is allowed
 
     if (!allowed) {
-        allowed = fi.isRemote() ? !fi.needsAuthentication() : //remote locations
-            isAllowedPath(fi.absoluteFilePath()); //local disk locations
+        allowed = isAllowedPath(fi.absoluteFilePath());
     }
     return allowed;
 }
@@ -1027,34 +998,13 @@ bool DirModel::cdIntoItem(const DirItemInfo& fi)
     DirItemInfo* created_itemInfo = 0;
 
     if (fi.isBrowsable()) {
-        bool needs_authentication = fi.needsAuthentication();
-
-        if (needs_authentication) {
-            if (mCurLocation->useAuthenticationDataIfExists(fi)) {
-                //there is a password stored to try
-                created_itemInfo = mCurLocation->newItemInfo(fi.urlPath());
-                item = created_itemInfo;
-                needs_authentication = item->needsAuthentication();
-            }
-        }
-
-        //item needs authentication and there is no user/password to try
-        // or there is a user/password already used but failed
-        if (needs_authentication) {
-            mCurLocation->notifyItemNeedsAuthentication(&fi);
-            //return true to avoid any error message to appear
-            //a dialog must be presented to the user asking for user/password
+        if (item->isContentReadable()) {
+            mCurLocation->setInfoItem(*item);
+            setPathFromCurrentLocation();
             ret = true;
 
         } else {
-            if (item->isContentReadable()) {
-                mCurLocation->setInfoItem(*item);
-                setPathFromCurrentLocation();
-                ret = true;
-
-            } else {
-                //some other error
-            }
+            //some other error
         }
     }
 

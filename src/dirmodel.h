@@ -88,9 +88,7 @@ public:
         MimeTypeRole,
         MimeTypeDescriptionRole,
         IsDirRole,
-        IsRemoteRole,
         IsLocalRole,
-        NeedsAuthenticationRole,
         IsSharingAllowedRole, //!< true for local directories (not in Trash) and not IsSharedDirRole
         IsBrowsableRole, //!< any Dir, Host, WorkGroup or Share
         IsFileRole,
@@ -220,8 +218,6 @@ public:
 
     Q_INVOKABLE void restoreIndexFromTrash(int index);
 
-    Q_INVOKABLE void setPathWithAuthentication(const QString& path, const QString& user, const QString& password, bool savePassword);
-
     //download functions
     //
     /*! \brief download(int index) download file pointed by \a index into standard Download location
@@ -272,8 +268,7 @@ public:
     {
         return mCurrentDir;
     }
-    void setPath(const QString& pathName, const QString& user = QString(),
-        const QString& password = QString(), bool savePassword = false);
+    void setPath(const QString& pathName);
 
     bool canGoBack() const;
     bool awaitingResults() const;
@@ -480,19 +475,6 @@ signals:
     void error(const QString& errorTitle, const QString& errorMessage);
 
     /*!
-     * \brief needsAuthentication()
-     *  This notifies the UI that the current URL being browsed needs to set
-     *   user/password to perform an authentication
-     *
-     *  The UI must ask for "user" and "password" for the current URL and then call
-     *  \ref setAuthentication()
-     *
-     * \param user       current user being used
-     * \param urlPath    the current URL asked to be browsed
-     */
-    void needsAuthentication(const QString& user, const QString& urlPath);
-
-    /*!
      * \brief insertedRow()
      *
      *  It happens when a new file is inserted in an existent view,
@@ -568,7 +550,6 @@ private:
     bool mExtFSWatcher;
     Clipboard* mClipboard;
     DirSelection* mSelection;
-    NetAuthenticationDataList* mAuthData;
     LocationsFactory* mLocationFactory;
     Location* mCurLocation;
     QStringList mPathList; //!< it will be used for goBack()

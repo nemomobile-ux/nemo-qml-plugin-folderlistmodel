@@ -29,7 +29,6 @@ QMimeDatabase DirItemInfoPrivate::mimeDatabase;
 DirItemInfoPrivate::DirItemInfoPrivate()
     : _isValid(false)
     , _isLocal(false)
-    , _isRemote(false)
     , _isSelected(false)
     , _isAbsolute(false)
     , _exists(false)
@@ -40,7 +39,6 @@ DirItemInfoPrivate::DirItemInfoPrivate()
     , _isReadable(false)
     , _isWritable(false)
     , _isExecutable(false)
-    , _needsAuthentication(false)
     , _permissions(0)
     , _size(0)
 {
@@ -50,7 +48,6 @@ DirItemInfoPrivate::DirItemInfoPrivate(const DirItemInfoPrivate& other)
     : QSharedData(other)
     , _isValid(other._isValid)
     , _isLocal(other._isLocal)
-    , _isRemote(other._isRemote)
     , _isSelected(other._isSelected)
     , _isAbsolute(other._isAbsolute)
     , _exists(other._exists)
@@ -61,7 +58,6 @@ DirItemInfoPrivate::DirItemInfoPrivate(const DirItemInfoPrivate& other)
     , _isReadable(other._isReadable)
     , _isWritable(other._isWritable)
     , _isExecutable(other._isExecutable)
-    , _needsAuthentication(other._needsAuthentication)
     , _permissions(other._permissions)
     , _size(other._size)
     , _created(other._created)
@@ -77,7 +73,6 @@ DirItemInfoPrivate::DirItemInfoPrivate(const DirItemInfoPrivate& other)
 DirItemInfoPrivate::DirItemInfoPrivate(const QFileInfo& fi)
     : _isValid(true)
     , _isLocal(true)
-    , _isRemote(false)
     , _isSelected(false)
     , _isAbsolute(false)
     , _exists(false)
@@ -88,7 +83,6 @@ DirItemInfoPrivate::DirItemInfoPrivate(const QFileInfo& fi)
     , _isReadable(false)
     , _isWritable(false)
     , _isExecutable(false)
-    , _needsAuthentication(false)
     , _permissions(0)
     , _size(0)
 {
@@ -173,11 +167,6 @@ bool DirItemInfo::isValid() const
 bool DirItemInfo::isLocal() const
 {
     return d_ptr->_isLocal;
-}
-
-bool DirItemInfo::isRemote() const
-{
-    return d_ptr->_isRemote;
 }
 
 bool DirItemInfo::exists() const
@@ -354,11 +343,6 @@ bool DirItemInfo::permission(QFileDevice::Permissions permissions) const
 bool DirItemInfo::isBrowsable() const
 {
     return isDir();
-}
-
-bool DirItemInfo::needsAuthentication() const
-{
-    return d_ptr->_needsAuthentication;
 }
 
 QString DirItemInfo::authenticationPath() const
