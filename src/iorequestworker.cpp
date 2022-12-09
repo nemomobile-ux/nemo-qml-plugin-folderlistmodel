@@ -29,11 +29,12 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
  */
 
-#include <QMutexLocker>
-#include <QDebug>
-
 #include "iorequestworker.h"
 #include "iorequest.h"
+
+#include <QDateTime>
+#include <QDebug>
+#include <QMutexLocker>
 
 /*!
   Lives on an IOWorkerThread.
@@ -47,8 +48,14 @@ IORequestWorker::IORequestWorker()
 {
 }
 
-void IORequestWorker::addRequest(IORequest *request)
+void IORequestWorker::addRequest(IORequest* request)
 {
+#if DEBUG_EXT_FS_WATCHER
+    qDebug() << "[exfsWatcher]" << QDateTime::currentDateTime().toString("hh:mm:ss.zzz")
+             << Q_FUNC_INFO;
+#endif
+    mStopAction = false;
+
     request->moveToThread(this);
 
     // TODO: queue requests so we run the most important one first
@@ -61,7 +68,8 @@ void IORequestWorker::addRequest(IORequest *request)
 
 void IORequestWorker::run()
 {
-    forever {
+    forever
+    {
         QMutexLocker lock(&mMutex);
 
         if (mTimeToQuit)
@@ -71,13 +79,12 @@ void IORequestWorker::run()
             mWaitCondition.wait(&mMutex);
 
         while (!mRequests.isEmpty()) {
-            IORequest *request = mRequests.takeFirst();
+            IORequest* request = mRequests.takeFirst();
 
             lock.unlock();
 
-            request->run();
+            request->run(mStopAction);
             request->deleteLater();
-
             lock.relock();
         }
     }
@@ -85,8 +92,15 @@ void IORequestWorker::run()
 
 void IORequestWorker::exit()
 {
+#if DEBUG_MESSAGES
     qDebug() << Q_FUNC_INFO << "Quitting";
+#endif
     QMutexLocker lock(&mMutex);
     mTimeToQuit = true;
     mWaitCondition.wakeOne();
+}
+
+void IORequestWorker::stopWorking()
+{
+    mStopAction = true;
 }

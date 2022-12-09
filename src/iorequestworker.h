@@ -32,30 +32,32 @@
 #ifndef IOREQUESTWORKER_H
 #define IOREQUESTWORKER_H
 
+#include <QMutex>
 #include <QObject>
 #include <QThread>
-#include <QMutex>
 #include <QWaitCondition>
 
 #include "iorequest.h"
 
-class IORequestWorker : public QThread
-{
+class IORequestWorker : public QThread {
     Q_OBJECT
 public:
     explicit IORequestWorker();
 
-    void addRequest(IORequest *request);
+    void addRequest(IORequest* request);
 
     void run();
 
     void exit();
 
+    void stopWorking();
+
 private:
     QMutex mMutex;
     QWaitCondition mWaitCondition;
-    QList<IORequest *> mRequests;
+    QList<IORequest*> mRequests;
     bool mTimeToQuit;
+    bool mStopAction;
 };
 
 #endif // IOREQUESTWORKER_H
