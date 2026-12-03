@@ -327,15 +327,16 @@ void DirModel::onItemsAdded(const QVector<QFileInfo> &newFiles)
 
 void DirModel::rm(const QStringList &paths)
 {
-    // TODO: handle directory deletions?
-    bool error = false;
-
     foreach (const QString &path, paths) {
-        error |= QFile::remove(path);
+        bool removed;
+        if (QFileInfo(path).isDir()) {
+            removed = QDir(path).removeRecursively();
+        } else {
+            removed = QFile::remove(path);
+        }
 
-        if (error) {
+        if (!removed) {
             qWarning() << Q_FUNC_INFO << "Failed to remove " << path;
-            error = false;
         }
     }
 
