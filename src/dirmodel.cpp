@@ -34,6 +34,7 @@
 #include <QDir>
 #include <QDebug>
 #include <QDateTime>
+#include <QLocale>
 #include <QUrl>
 #include <QMimeType>
 #include <QMimeDatabase>
@@ -185,16 +186,8 @@ QVariant DirModel::data(const QModelIndex &index, int role) const
             return fi.birthTime();
         case ModifiedDateRole:
             return fi.lastModified();
-        case FileSizeRole: {
-            qint64 kb = fi.size() / 1024;
-            if (kb < 1)
-                return QString::number(fi.size()) + " bytes";
-            else if (kb < 1024)
-                return QString::number(kb) + " kb";
-
-            kb /= 1024;
-            return QString::number(kb) + "mb";
-        }
+        case FileSizeRole:
+            return QLocale().formattedDataSize(fi.size(), 1);
         case IconSourceRole: {
             const QString &fileName = fi.fileName();
 
